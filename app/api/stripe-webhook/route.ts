@@ -88,7 +88,7 @@ export async function POST(request: Request) {
     const verifier = new Stripe("sk_test_signature_verification_only");
     event = verifier.webhooks.constructEvent(await request.text(), signature, signingSecret);
   } catch {
-    await db.from("subscription_sync_health").update({ webhook_last_error: "signature_invalid" }).eq("id", 1);
+    // Untrusted requests must not overwrite the health of verified Stripe deliveries.
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
