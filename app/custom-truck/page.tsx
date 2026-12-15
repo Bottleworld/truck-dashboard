@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Icon from "@/app/components/Icon";
+import { ReceivingLocationField, useReceivingLocation } from "@/app/components/ReceivingLocation";
 import { supabase } from "@/lib/supabase";
 
 type BagItem = {
@@ -30,6 +31,7 @@ export default function CustomTruckPage() {
   const [bags, setBags] = useState<BagItem[]>([
     { type: "bottle", count: "" },
   ]);
+  const receiving = useReceivingLocation();
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -152,6 +154,7 @@ export default function CustomTruckPage() {
 
   async function saveReport() {
     if (saving || saved) return;
+    if (!receiving.location) { alert("Please select the receiving location before saving."); return; }
 
     if (!customerName.trim()) {
       alert("Please enter customer name.");
@@ -180,6 +183,7 @@ export default function CustomTruckPage() {
           truckId: "CUSTOM",
           arrivalTime,
           managerName,
+          receivingLocation: receiving.location,
           customerName: customerName.trim().toUpperCase(),
           notes,
           isCustomTruck: true,
@@ -250,6 +254,7 @@ export default function CustomTruckPage() {
         )}
 
         <div className="mb-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+          <ReceivingLocationField state={receiving} disabled={saved || saving} />
           <div className="min-w-0">
             <label htmlFor="customer-name" className="mb-2 block text-sm font-semibold text-slate-700">Customer Name</label>
             <input
