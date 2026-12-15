@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import Icon from "@/app/components/Icon";
 
 type BagItem = {
   type: "bottle" | "glass" | "garbich" | "straight" | "case";
@@ -192,97 +193,84 @@ export default function TruckPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 text-slate-900 p-3 sm:p-6 lg:p-8">
-      <div className="w-full max-w-6xl mx-auto bg-white text-slate-900 rounded-2xl shadow-lg p-4 sm:p-6 lg:p-8">
-        <Link href="/dashboard" className="text-blue-600 text-base sm:text-lg">
-          ← Back to Dashboard
-        </Link>
-
-        <div className="flex flex-col sm:flex-row justify-between gap-4 sm:items-start mt-4 mb-8">
-          <div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold">
-              Truck #{id}
-            </h1>
-
-            <p className="text-gray-500 mt-2 text-base sm:text-lg">
-              Receiving Report
-            </p>
-
-            <p className="text-blue-700 mt-2 text-lg font-bold">
-              Manager: {managerName || "Loading..."}
-            </p>
+    <div className="bw-page">
+      <Link href="/dashboard" className="bw-btn bw-btn-ghost no-print mb-5">
+        <Icon name="arrow-left" size={17} /> Back to Dashboard
+      </Link>
+      <div className="bw-panel p-4 sm:p-7">
+        <div className="mb-7 flex flex-col justify-between gap-5 border-b border-slate-100 pb-6 sm:flex-row sm:items-start">
+          <div className="flex items-start gap-3">
+            <span className="bw-icon-tile shrink-0"><Icon name="truck" size={24} /></span>
+            <div>
+              <p className="bw-eyebrow mb-1.5">Receiving Report</p>
+              <h1 className="bw-heading">Truck #{id}</h1>
+              <p className="mt-3 flex items-center gap-1.5 text-sm text-slate-500">
+                <Icon name="users" size={15} /> Manager: <span className="font-semibold text-emerald-800">{managerName || "Loading..."}</span>
+              </p>
+            </div>
           </div>
-
-          <div className="sm:text-right">
-            <p className="text-gray-500 text-base sm:text-lg">Date</p>
-            <p className="text-2xl sm:text-3xl font-bold">{today}</p>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 sm:text-right">
+            <p className="mb-1 text-xs font-medium uppercase tracking-wider text-slate-500">Date</p>
+            <p className="text-sm font-semibold tabular-nums text-emerald-950">{today}</p>
           </div>
         </div>
 
         {saved && (
-          <div className="mb-6 bg-green-100 text-green-700 p-4 rounded-xl text-lg sm:text-xl font-bold">
-            ✅ Report saved successfully
+          <div className="bw-callout mb-6 flex items-center gap-2" role="status">
+            <Icon name="check" size={20} /> Report saved successfully
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-5 mb-10">
+        <div className="mb-8 grid grid-cols-1 gap-5 md:grid-cols-2">
           <div className="min-w-0">
-            <label className="block mb-2 text-lg font-semibold">
-              Arrival Time
-            </label>
-
+            <label htmlFor="arrival-time" className="mb-2 block text-sm font-semibold text-slate-700">Arrival Time</label>
             <input
+              id="arrival-time"
               type="time"
               value={arrivalTime}
               disabled={saved}
               onChange={(e) => setArrivalTime(e.target.value)}
-              className="w-full min-w-0 border p-4 rounded-xl text-xl sm:text-2xl"
+              className="bw-input"
             />
           </div>
-
-          <div className="min-w-0">
-            <label className="block mb-2 text-lg font-semibold">
-              Add Note
-            </label>
-
+          <div className="min-w-0 md:col-span-2">
+            <label htmlFor="receiving-notes" className="mb-2 block text-sm font-semibold text-slate-700">Add Note</label>
             <textarea
+              id="receiving-notes"
               value={notes}
               disabled={saved}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Write note here..."
               rows={4}
-              className="w-full min-w-0 border p-4 rounded-xl text-lg resize-none"
+              className="bw-input resize-none"
             />
           </div>
         </div>
 
-        <h2 className="text-3xl sm:text-4xl font-bold mb-5">Counts</h2>
-
-        <div className="space-y-4 mb-8">
+        <div className="mb-4 flex items-center gap-2">
+          <Icon name="layers" size={20} className="text-emerald-700" />
+          <h2 className="text-xl font-semibold tracking-tight text-emerald-950">Counts</h2>
+        </div>
+        <div className="mb-6 space-y-3">
           {bags.map((bag, index) => (
             <div
               key={index}
-              className="grid grid-cols-[70px_145px_1fr] md:grid-cols-[120px_190px_1fr_auto_auto] gap-3 sm:gap-4 items-center"
+              className="grid grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 lg:grid-cols-[2rem_minmax(8rem,1.2fr)_minmax(6rem,1fr)_auto_auto] lg:gap-3 lg:p-4"
             >
-              <label className="text-xl sm:text-2xl leading-tight">
-                #{index + 1}
-              </label>
-
+              <span className="text-xs font-semibold tabular-nums text-slate-400">#{index + 1}</span>
               <select
                 value={bag.type}
                 disabled={saved}
-                onChange={(e) =>
-                  updateBagType(index, e.target.value as BagItem["type"])
-                }
-                className="border p-4 rounded-xl text-lg sm:text-xl bg-white font-bold"
+                aria-label={`Material type for row ${index + 1}`}
+                onChange={(e) => updateBagType(index, e.target.value as BagItem["type"])}
+                className="bw-input min-w-0 font-semibold"
               >
-                <option value="bottle">Bottle ♻️</option>
-                <option value="glass">Glass 🍾</option>
-                <option value="garbich">GARBAGE 🗑️</option>
-                <option value="straight">STRAIGHT ✅</option>
-                <option value="case">Case 📦</option>
+                <option value="bottle">Bottle</option>
+                <option value="glass">Glass</option>
+                <option value="garbich">GARBAGE</option>
+                <option value="straight">STRAIGHT</option>
+                <option value="case">Case</option>
               </select>
-
               <input
                 ref={(el) => {
                   bagRefs.current[index] = el;
@@ -291,6 +279,7 @@ export default function TruckPage() {
                 inputMode="numeric"
                 pattern="[0-9]*"
                 enterKeyHint="next"
+                aria-label={`Count for row ${index + 1}`}
                 value={bag.count}
                 disabled={saved}
                 onChange={(e) => updateBagCount(index, e.target.value)}
@@ -301,101 +290,92 @@ export default function TruckPage() {
                   }
                 }}
                 placeholder="Count"
-                className="min-w-0 border p-4 rounded-xl text-2xl sm:text-3xl"
+                className="bw-input min-w-0 font-semibold tabular-nums"
               />
-
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onTouchStart={(e) => e.preventDefault()}
                 onClick={() => nextBag(index)}
                 disabled={saved}
-                className="col-start-3 md:col-start-auto bg-blue-600 text-white px-5 py-4 rounded-xl text-lg sm:text-xl disabled:bg-gray-400"
+                className="bw-btn bw-btn-primary no-print col-start-2 lg:col-start-auto"
               >
-                Next
+                Next <Icon name="arrow-right" size={16} />
               </button>
-
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onTouchStart={(e) => e.preventDefault()}
                 onClick={() => removeBag(index)}
                 disabled={saved}
-                className="col-start-3 md:col-start-auto bg-red-600 text-white px-5 py-4 rounded-xl text-lg sm:text-xl disabled:bg-gray-400"
+                className="bw-btn bw-btn-danger no-print col-start-3 lg:col-start-auto"
               >
-                Remove
+                <Icon name="trash" size={16} /> Remove
               </button>
             </div>
           ))}
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-8">
+        <div className="no-print mb-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <button
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onTouchStart={(e) => e.preventDefault()}
             onClick={addBagAndFocus}
             disabled={saved}
-            className="w-full sm:w-auto bg-green-600 text-white px-6 py-4 rounded-xl text-xl disabled:bg-gray-400"
+            className="bw-btn bw-btn-secondary"
           >
-            + Add Row
+            <Icon name="plus" size={18} /> Add Row
           </button>
-
           <button
             type="button"
             onClick={saveReport}
             disabled={saved || saving}
-            className="w-full sm:w-auto bg-blue-600 text-white px-6 py-4 rounded-xl text-xl disabled:bg-gray-400"
+            className="bw-btn bw-btn-primary"
           >
-            {saving ? "Saving..." : saved ? "Saved" : "Save Report"}
+            <Icon name={saved ? "check" : "save"} size={18} /> {saving ? "Saving..." : saved ? "Saved" : "Save Report"}
           </button>
-
-          <button
-            type="button"
-            onClick={printInvoice}
-            className="w-full sm:w-auto bg-black text-white px-6 py-4 rounded-xl text-xl"
-          >
-            Print Invoice
+          <button type="button" onClick={printInvoice} className="bw-btn bw-btn-secondary sm:ml-auto">
+            <Icon name="print" size={18} /> Print Invoice
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-6 gap-4 sm:gap-6 border-t pt-6">
-          <div className="bg-gray-50 p-6 rounded-xl">
-            <p className="text-gray-600">Total Rows</p>
-            <p className="text-4xl font-bold">{totalRows}</p>
+        <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-6 sm:grid-cols-3 xl:grid-cols-6">
+          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+            <Icon name="layers" size={18} className="mb-3 text-slate-400" />
+            <p className="text-xs font-medium text-slate-500">Total Rows</p>
+            <p className="mt-2 break-words text-2xl font-semibold tabular-nums text-emerald-950">{totalRows}</p>
           </div>
-
-          <div className="bg-blue-50 p-6 rounded-xl">
-            <p className="text-blue-700">Total Bottles</p>
-            <p className="text-4xl font-bold">{totalBottles}</p>
+          <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+            <Icon name="recycle" size={18} className="mb-3 text-emerald-600" />
+            <p className="text-xs font-medium text-emerald-800">Total Bottles</p>
+            <p className="mt-2 break-words text-2xl font-semibold tabular-nums text-emerald-950">{totalBottles}</p>
           </div>
-
-          <div className="bg-amber-50 p-6 rounded-xl">
-            <p className="text-amber-700">Total Glass</p>
-            <p className="text-4xl font-bold">{totalGlass}</p>
+          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+            <Icon name="bottle" size={18} className="mb-3 text-slate-400" />
+            <p className="text-xs font-medium text-slate-500">Total Glass</p>
+            <p className="mt-2 break-words text-2xl font-semibold tabular-nums text-emerald-950">{totalGlass}</p>
           </div>
-
-          <div className="bg-red-50 p-6 rounded-xl">
-            <p className="text-red-700">Total GARBAGE</p>
-            <p className="text-4xl font-bold">{totalGarbich}</p>
+          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+            <Icon name="trash" size={18} className="mb-3 text-slate-400" />
+            <p className="text-xs font-medium text-slate-500">Total GARBAGE</p>
+            <p className="mt-2 break-words text-2xl font-semibold tabular-nums text-emerald-950">{totalGarbich}</p>
           </div>
-
-          <div className="bg-green-50 p-6 rounded-xl">
-            <p className="text-green-700">Total STRAIGHT</p>
-            <p className="text-4xl font-bold">{totalStraight}</p>
+          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+            <Icon name="check" size={18} className="mb-3 text-slate-400" />
+            <p className="text-xs font-medium text-slate-500">Total STRAIGHT</p>
+            <p className="mt-2 break-words text-2xl font-semibold tabular-nums text-emerald-950">{totalStraight}</p>
           </div>
-
-          <div className="bg-purple-50 p-6 rounded-xl">
-            <p className="text-purple-700">Total Case</p>
-            <p className="text-4xl font-bold">{totalCase}</p>
+          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+            <Icon name="layers" size={18} className="mb-3 text-slate-400" />
+            <p className="text-xs font-medium text-slate-500">Total Case</p>
+            <p className="mt-2 break-words text-2xl font-semibold tabular-nums text-emerald-950">{totalCase}</p>
           </div>
         </div>
 
-        <div className="mt-10 border-t pt-6">
-          <p className="text-gray-600">Manager Signature:</p>
-          <div className="h-16 border-b mt-4 font-bold text-2xl flex items-end pb-2">
-            {managerName}
-          </div>
+        <div className="mt-8 border-t border-slate-100 pt-6">
+          <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Manager Signature</p>
+          <div className="mt-3 flex h-14 items-end border-b border-slate-300 pb-2 text-xl font-semibold text-emerald-950">{managerName}</div>
         </div>
       </div>
     </div>

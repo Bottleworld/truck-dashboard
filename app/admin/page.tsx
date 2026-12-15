@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import Icon from "@/app/components/Icon";
 import { useRouter } from "next/navigation";
 
 export default function AdminLogin() {
@@ -38,30 +39,36 @@ export default function AdminLogin() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-100 p-6 text-slate-900" style={{ colorScheme: "light" }}>
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-9 text-center shadow-lg">
-        <h1 className="mb-6 text-2xl font-bold text-slate-900">🔐 Admin Login</h1>
-        <form onSubmit={(event) => void handleLogin(event)}>
-          <label htmlFor="admin-password" className="mb-2 block text-left font-semibold text-slate-800">Admin password</label>
-          <input
-            id="admin-password"
-            type="password"
-            autoComplete="current-password"
-            placeholder="Enter password"
-            className="mb-4 w-full rounded-xl border border-slate-300 bg-white p-3 text-slate-900 placeholder:text-slate-500"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
-          {error && <p role="alert" className="mb-3 text-sm font-semibold text-red-700">{error}</p>}
-          <button type="submit" disabled={busy}
-            className="w-full rounded-xl bg-slate-950 p-3 font-semibold text-white hover:bg-slate-800 disabled:opacity-50">
-            {busy ? "Logging in..." : "Login"}
-          </button>
-        </form>
-        <Link href="/dashboard" className="mt-4 block rounded-xl border border-slate-300 bg-white p-3 font-semibold text-blue-700 hover:bg-blue-50">
-          ← Back to Dashboard
-        </Link>
+    <main className="bw-page" style={{ colorScheme: "light" }}>
+      <div className="mx-auto flex min-h-[65vh] max-w-md items-center py-8">
+        <div className="bw-panel w-full p-6 sm:p-9">
+          <div className="bw-icon-tile mb-6"><Icon name="shield" size={25} /></div>
+          <p className="bw-eyebrow mb-2">Administration</p>
+          <h1 className="bw-heading">Admin Login</h1>
+          <p className="bw-subtitle mt-2 mb-7">Sign in to manage your team, trucks and reports.</p>
+          <form onSubmit={(event) => void handleLogin(event)}>
+            <label htmlFor="admin-password" className="mb-2 block text-sm font-semibold text-slate-700">Admin password</label>
+            <input
+              id="admin-password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Enter password"
+              className="bw-input mb-4 w-full"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+            {error && <p role="alert" className="bw-error mb-4">{error}</p>}
+            <button type="submit" disabled={busy} className="bw-btn bw-btn-primary w-full">
+              <Icon name="lock" size={18} />
+              {busy ? "Logging in..." : "Login"}
+              {!busy && <Icon name="arrow-right" size={18} />}
+            </button>
+          </form>
+          <Link href="/dashboard" className="bw-btn bw-btn-ghost mt-4 w-full">
+            <Icon name="arrow-left" size={18} /> Back to Dashboard
+          </Link>
+        </div>
       </div>
     </main>
   );

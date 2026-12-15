@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Icon from "@/app/components/Icon";
 import { supabase } from "@/lib/supabase";
 import {
   BarChart,
@@ -153,160 +154,143 @@ export default function AdminAnalyticsPage() {
     .slice(0, 5);
 
   return (
-    <div className="min-h-screen bg-gray-100 text-slate-900 p-8">
-      <div className="max-w-7xl mx-auto">
-        <Link href="/admin/dashboard" className="text-blue-600 text-lg">
-          ← Back to Admin
-        </Link>
+    <div className="bw-page">
+      <Link href="/admin/dashboard" className="bw-btn bw-btn-ghost mb-6">
+        <Icon name="arrow-left" size={18} /> Back to Admin
+      </Link>
+      <div className="mb-7">
+        <p className="bw-eyebrow mb-2">Business overview</p>
+        <h1 className="bw-heading">Analytics</h1>
+        <p className="bw-subtitle mt-2">Receiving activity, bottle counts and fleet performance.</p>
+      </div>
 
-        <h1 className="text-4xl font-bold mt-6 mb-8">📊 Analytics</h1>
-
-        {loading ? (
-          <p className="text-xl">Loading...</p>
-        ) : (
-          <>
-            <div className="bg-white text-slate-900 rounded-2xl shadow p-6 mb-8">
-              <h2 className="text-2xl font-bold mb-4">
-                Daily Total Activity
-              </h2>
-
-              <div className="h-[350px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData}>
-                    <XAxis dataKey="date" />
-                    <YAxis />
-                    <Tooltip />
-                    <Bar dataKey="total" name="Total Count">
-                      {chartData.map((entry: any, index) => (
-                        <Cell
-                          key={`cell-${index}`}
-                          fill={getBarColor(entry.total)}
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-
-              <div className="flex gap-6 mt-4 text-sm">
-                <p>🔴 Low</p>
-                <p>🟡 Medium</p>
-                <p>🟢 High</p>
+      {loading ? (
+        <div className="bw-panel p-8 text-slate-500">Loading...</div>
+      ) : (
+        <div className="space-y-6">
+          <div className="bw-panel p-5 sm:p-7">
+            <div className="bw-section-header mb-7">
+              <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900"><Icon name="activity" size={20} className="text-emerald-700" /> Daily Total Activity</h2>
+              <div className="flex flex-wrap gap-4 text-xs font-medium text-slate-500">
+                <p className="flex items-center gap-1.5"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-red-500" /> Low</p>
+                <p className="flex items-center gap-1.5"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-yellow-400" /> Medium</p>
+                <p className="flex items-center gap-1.5"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-green-500" /> High</p>
               </div>
             </div>
-
-            <div className="grid grid-cols-3 gap-6 mb-8">
-              <div className="bg-white text-slate-900 rounded-2xl shadow p-6">
-                <p className="text-gray-500">Today</p>
-                <p className="text-3xl font-bold mt-2">
-                  Bottles: {sum(todaySessions, "total_bottles")}
-                </p>
-                <p>Glass: {sum(todaySessions, "total_glass")}</p>
-                <p>Garbage: {sum(todaySessions, "total_trash")}</p>
-                <p>Straight: {sum(todaySessions, "total_straight")}</p>
-                <p>Case: {sum(todaySessions, "total_case")}</p>
-                <p className="text-gray-500 mt-2">
-                  Bags: {totalBags(todaySessions)}
-                </p>
-              </div>
-
-              <div className="bg-white text-slate-900 rounded-2xl shadow p-6">
-                <p className="text-gray-500">Last 7 Days</p>
-                <p className="text-3xl font-bold mt-2">
-                  Bottles: {sum(weekSessions, "total_bottles")}
-                </p>
-                <p>Glass: {sum(weekSessions, "total_glass")}</p>
-                <p>Garbage: {sum(weekSessions, "total_trash")}</p>
-                <p>Straight: {sum(weekSessions, "total_straight")}</p>
-                <p>Case: {sum(weekSessions, "total_case")}</p>
-                <p className="text-gray-500 mt-2">
-                  Bags: {totalBags(weekSessions)}
-                </p>
-              </div>
-
-              <div className="bg-white text-slate-900 rounded-2xl shadow p-6">
-                <p className="text-gray-500">Last 30 Days</p>
-                <p className="text-3xl font-bold mt-2">
-                  Bottles: {sum(monthSessions, "total_bottles")}
-                </p>
-                <p>Glass: {sum(monthSessions, "total_glass")}</p>
-                <p>Garbage: {sum(monthSessions, "total_trash")}</p>
-                <p>Straight: {sum(monthSessions, "total_straight")}</p>
-                <p>Case: {sum(monthSessions, "total_case")}</p>
-                <p className="text-gray-500 mt-2">
-                  Bags: {totalBags(monthSessions)}
-                </p>
-              </div>
+            <div className="h-[300px] w-full sm:h-[350px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 6, right: 6, left: -16, bottom: 0 }}>
+                  <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: "#64746b", fontSize: 11 }} dy={8} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: "#64746b", fontSize: 11 }} />
+                  <Tooltip cursor={{ fill: "#f0f7f2" }} contentStyle={{ borderRadius: 12, border: "1px solid #dce8df", boxShadow: "0 8px 24px #123d2412", fontSize: 13 }} />
+                  <Bar dataKey="total" name="Total Count" radius={[5, 5, 0, 0]}>
+                    {chartData.map((entry: any, index) => (
+                      <Cell key={"cell-" + index} fill={getBarColor(entry.total)} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
             </div>
+          </div>
 
-            <div className="bg-white text-slate-900 rounded-2xl shadow p-6 mb-8">
-              <h2 className="text-2xl font-bold mb-4">🏆 Top Trucks</h2>
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="bw-panel p-6">
+              <p className="bw-eyebrow">Today</p>
+              <div className="mt-5 flex items-start justify-between gap-3">
+                <div><p className="text-3xl font-bold tracking-tight tabular-nums text-slate-900">{sum(todaySessions, "total_bottles")}</p><p className="mt-1 text-sm text-slate-500">Bottles</p></div>
+                <div className="bw-icon-tile"><Icon name="bottle" size={23} /></div>
+              </div>
+              <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-100 pt-4 text-sm">
+                <div><dt className="text-slate-500">Glass</dt><dd className="mt-1 font-semibold tabular-nums">{sum(todaySessions, "total_glass")}</dd></div>
+                <div><dt className="text-slate-500">Garbage</dt><dd className="mt-1 font-semibold tabular-nums">{sum(todaySessions, "total_trash")}</dd></div>
+                <div><dt className="text-slate-500">Straight</dt><dd className="mt-1 font-semibold tabular-nums">{sum(todaySessions, "total_straight")}</dd></div>
+                <div><dt className="text-slate-500">Case</dt><dd className="mt-1 font-semibold tabular-nums">{sum(todaySessions, "total_case")}</dd></div>
+              </dl>
+              <p className="mt-4 flex items-center justify-between rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900"><span>Bags</span><span className="font-semibold tabular-nums">{totalBags(todaySessions)}</span></p>
+            </div>
+            <div className="bw-panel p-6">
+              <p className="bw-eyebrow">Last 7 Days</p>
+              <div className="mt-5 flex items-start justify-between gap-3">
+                <div><p className="text-3xl font-bold tracking-tight tabular-nums text-slate-900">{sum(weekSessions, "total_bottles")}</p><p className="mt-1 text-sm text-slate-500">Bottles</p></div>
+                <div className="bw-icon-tile"><Icon name="bottle" size={23} /></div>
+              </div>
+              <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-100 pt-4 text-sm">
+                <div><dt className="text-slate-500">Glass</dt><dd className="mt-1 font-semibold tabular-nums">{sum(weekSessions, "total_glass")}</dd></div>
+                <div><dt className="text-slate-500">Garbage</dt><dd className="mt-1 font-semibold tabular-nums">{sum(weekSessions, "total_trash")}</dd></div>
+                <div><dt className="text-slate-500">Straight</dt><dd className="mt-1 font-semibold tabular-nums">{sum(weekSessions, "total_straight")}</dd></div>
+                <div><dt className="text-slate-500">Case</dt><dd className="mt-1 font-semibold tabular-nums">{sum(weekSessions, "total_case")}</dd></div>
+              </dl>
+              <p className="mt-4 flex items-center justify-between rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900"><span>Bags</span><span className="font-semibold tabular-nums">{totalBags(weekSessions)}</span></p>
+            </div>
+            <div className="bw-panel p-6">
+              <p className="bw-eyebrow">Last 30 Days</p>
+              <div className="mt-5 flex items-start justify-between gap-3">
+                <div><p className="text-3xl font-bold tracking-tight tabular-nums text-slate-900">{sum(monthSessions, "total_bottles")}</p><p className="mt-1 text-sm text-slate-500">Bottles</p></div>
+                <div className="bw-icon-tile"><Icon name="bottle" size={23} /></div>
+              </div>
+              <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-slate-100 pt-4 text-sm">
+                <div><dt className="text-slate-500">Glass</dt><dd className="mt-1 font-semibold tabular-nums">{sum(monthSessions, "total_glass")}</dd></div>
+                <div><dt className="text-slate-500">Garbage</dt><dd className="mt-1 font-semibold tabular-nums">{sum(monthSessions, "total_trash")}</dd></div>
+                <div><dt className="text-slate-500">Straight</dt><dd className="mt-1 font-semibold tabular-nums">{sum(monthSessions, "total_straight")}</dd></div>
+                <div><dt className="text-slate-500">Case</dt><dd className="mt-1 font-semibold tabular-nums">{sum(monthSessions, "total_case")}</dd></div>
+              </dl>
+              <p className="mt-4 flex items-center justify-between rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900"><span>Bags</span><span className="font-semibold tabular-nums">{totalBags(monthSessions)}</span></p>
+            </div>
+          </div>
 
-              {topTrucks.length === 0 ? (
-                <p className="text-gray-500">No data yet.</p>
-              ) : (
-                <div className="space-y-4">
-                  {topTrucks.map((truck: any, index) => (
-                    <div
-                      key={truck.truck_id}
-                      className="border rounded-xl p-5 flex justify-between items-center"
-                    >
-                      <div>
-                        <p className="text-2xl font-bold">
-                          #{index + 1} — Truck {truck.truck_id}
-                        </p>
-                        <p className="text-gray-500">Trips: {truck.trips}</p>
+          <div className="bw-panel p-5 sm:p-7">
+            <h2 className="mb-5 flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900"><Icon name="truck" size={20} className="text-emerald-700" /> Top Trucks</h2>
+            {topTrucks.length === 0 ? (
+              <p className="py-6 text-sm text-slate-500">No data yet.</p>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {topTrucks.map((truck: any, index) => (
+                  <div key={truck.truck_id} className="py-5 first:pt-0 last:pb-0">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-sm font-bold text-emerald-800">{index + 1}</span>
+                        <div><p className="font-semibold text-slate-900">Truck {truck.truck_id}</p><p className="mt-1 text-xs text-slate-500">Trips: {truck.trips}</p></div>
                       </div>
-
-                      <div className="text-right text-sm">
-                        <p>Bags: {truck.bags}</p>
-                        <p>Bottles: {truck.bottles}</p>
-                        <p>Glass: {truck.glass}</p>
-                        <p>Garbage: {truck.garbage}</p>
-                        <p>Straight: {truck.straight}</p>
-                        <p>Case: {truck.case}</p>
-                        <p className="text-2xl font-bold mt-1">
-                          Total: {truck.total}
-                        </p>
-                      </div>
+                      <div className="text-right"><p className="text-xs text-slate-500">Total</p><p className="mt-1 text-xl font-bold tabular-nums text-emerald-900">{truck.total}</p></div>
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                    <dl className="mt-4 grid grid-cols-3 gap-3 rounded-xl bg-slate-50 px-4 py-3 text-xs sm:grid-cols-6">
+                      <div><dt className="text-slate-500">Bags</dt><dd className="mt-1 font-semibold tabular-nums">{truck.bags}</dd></div>
+                      <div><dt className="text-slate-500">Bottles</dt><dd className="mt-1 font-semibold tabular-nums">{truck.bottles}</dd></div>
+                      <div><dt className="text-slate-500">Glass</dt><dd className="mt-1 font-semibold tabular-nums">{truck.glass}</dd></div>
+                      <div><dt className="text-slate-500">Garbage</dt><dd className="mt-1 font-semibold tabular-nums">{truck.garbage}</dd></div>
+                      <div><dt className="text-slate-500">Straight</dt><dd className="mt-1 font-semibold tabular-nums">{truck.straight}</dd></div>
+                      <div><dt className="text-slate-500">Case</dt><dd className="mt-1 font-semibold tabular-nums">{truck.case}</dd></div>
+                    </dl>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
-            <div className="bg-white text-slate-900 rounded-2xl shadow p-6">
-              <h2 className="text-2xl font-bold mb-4">Recent Reports</h2>
-
+          <div className="bw-panel p-5 sm:p-7">
+            <h2 className="mb-5 flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900"><Icon name="file" size={20} className="text-emerald-700" /> Recent Reports</h2>
+            <div className="divide-y divide-slate-100">
               {sessions.slice(0, 10).map((session) => (
-                <div
-                  key={session.id}
-                  className="border-b py-4 flex justify-between"
-                >
+                <div key={session.id} className="flex flex-col gap-4 py-5 first:pt-0 last:pb-0 lg:flex-row lg:items-center lg:justify-between">
                   <div>
-                    <p className="font-bold">{getTruckName(session)}</p>
-                    <p className="text-gray-500">
-                      {new Date(session.created_at).toLocaleString()}
-                    </p>
-                    <p className="text-gray-500">
-                      Manager: {session.manager_name}
-                    </p>
+                    <p className="font-semibold text-slate-900">{getTruckName(session)}</p>
+                    <p className="mt-1 text-xs text-slate-500">{new Date(session.created_at).toLocaleString()}</p>
+                    <p className="mt-1 text-xs text-slate-500">Manager: {session.manager_name}</p>
                   </div>
-
-                  <div className="text-right text-sm">
-                    <p>Bags: {session.total_bags}</p>
-                    <p>Bottles: {session.total_bottles}</p>
-                    <p>Glass: {session.total_glass}</p>
-                    <p>Garbage: {session.total_trash}</p>
-                    <p>Straight: {session.total_straight}</p>
-                    <p>Case: {session.total_case}</p>
-                  </div>
+                  <dl className="grid grid-cols-3 gap-x-5 gap-y-3 text-xs sm:grid-cols-6">
+                    <div><dt className="text-slate-500">Bags</dt><dd className="mt-1 font-semibold tabular-nums">{session.total_bags}</dd></div>
+                    <div><dt className="text-slate-500">Bottles</dt><dd className="mt-1 font-semibold tabular-nums">{session.total_bottles}</dd></div>
+                    <div><dt className="text-slate-500">Glass</dt><dd className="mt-1 font-semibold tabular-nums">{session.total_glass}</dd></div>
+                    <div><dt className="text-slate-500">Garbage</dt><dd className="mt-1 font-semibold tabular-nums">{session.total_trash}</dd></div>
+                    <div><dt className="text-slate-500">Straight</dt><dd className="mt-1 font-semibold tabular-nums">{session.total_straight}</dd></div>
+                    <div><dt className="text-slate-500">Case</dt><dd className="mt-1 font-semibold tabular-nums">{session.total_case}</dd></div>
+                  </dl>
                 </div>
               ))}
             </div>
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

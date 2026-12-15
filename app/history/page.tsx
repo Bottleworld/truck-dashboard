@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Icon from "@/app/components/Icon";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 
@@ -76,130 +77,89 @@ export default function HistoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 text-slate-900 p-6">
-      <div className="max-w-7xl mx-auto">
-        <Link href="/dashboard" className="text-blue-600 text-lg">
-          ← Back to Dashboard
-        </Link>
+    <div className="bw-page">
+      <Link href="/dashboard" className="bw-btn bw-btn-ghost mb-5">
+        <Icon name="arrow-left" size={17} /> Back to Dashboard
+      </Link>
+      <div className="bw-section-header mb-7">
+        <div>
+          <p className="bw-eyebrow mb-2">Receiving records</p>
+          <h1 className="bw-heading">History</h1>
+          <p className="bw-subtitle mt-2">Review receiving reports and their item counts.</p>
+        </div>
+        <span className="bw-icon-tile"><Icon name="history" size={24} /></span>
+      </div>
 
-        <h1 className="text-4xl font-bold text-slate-900 mt-6 mb-6">History</h1>
-
-        {sessions.length === 0 ? (
-          <p className="text-xl text-gray-500">No history yet.</p>
-        ) : (
-          <div className="space-y-4">
-            {sessions.map((session) => (
-              <div
-                key={session.id}
-                className="bg-white text-slate-900 p-6 rounded-2xl shadow"
-              >
-                <div className="flex justify-between gap-4">
-                  <div>
-                    <h2 className="text-2xl font-bold text-slate-900">
+      {sessions.length === 0 ? (
+        <div className="bw-panel py-14 text-center">
+          <Icon name="file" size={32} className="mx-auto mb-4 text-emerald-600" />
+          <p className="font-semibold text-emerald-950">No history yet.</p>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {sessions.map((session) => (
+            <article key={session.id} className="bw-panel p-4 sm:p-6">
+              <div className="flex flex-col justify-between gap-4 md:flex-row">
+                <div className="flex min-w-0 items-start gap-3">
+                  <span className="bw-icon-tile shrink-0"><Icon name={session.is_custom_truck ? "users" : "truck"} size={22} /></span>
+                  <div className="min-w-0">
+                    <h2 className="break-words text-lg font-semibold text-emerald-950">
                       {session.is_custom_truck
                         ? `Customer: ${session.customer_name || "N/A"}`
                         : `Truck #${session.truck_id}`}
                     </h2>
-
-                    <p className="text-gray-500">
-                      Manager: {session.manager_name}
-                    </p>
-
-                    <p className="text-gray-500">
-                      Arrival: {session.arrival_time}
-                    </p>
-
-                    {session.notes && (
-                      <div className="mt-3 bg-yellow-50 border border-yellow-200 rounded-xl p-3">
-                        <p className="text-sm font-bold text-yellow-800 mb-1">
-                          📝 Notes
-                        </p>
-
-                        <p className="text-gray-700 whitespace-pre-wrap break-words">
-                          {session.notes}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="text-right">
-                    <p className="text-slate-500 text-sm">
-                      {new Date(session.created_at).toLocaleString()}
-                    </p>
+                    <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
+                      <span className="inline-flex items-center gap-1.5"><Icon name="users" size={15} /> Manager: <span className="font-medium text-slate-700">{session.manager_name}</span></span>
+                      <span className="inline-flex items-center gap-1.5"><Icon name="clock" size={15} /> Arrival: <span className="font-medium text-slate-700">{session.arrival_time}</span></span>
+                    </div>
                   </div>
                 </div>
-
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-5">
-                  <div className="bg-blue-50 p-4 rounded-xl text-center">
-                    <p className="text-blue-700">Bottles</p>
-                    <p className="text-2xl font-bold text-slate-900">
-                      {session.total_bottles || 0}
-                    </p>
-                  </div>
-
-                  <div className="bg-amber-50 p-4 rounded-xl text-center">
-                    <p className="text-amber-700">Glass</p>
-                    <p className="text-2xl font-bold text-slate-900">
-                      {session.total_glass || 0}
-                    </p>
-                  </div>
-
-                  <div className="bg-red-50 p-4 rounded-xl text-center">
-                    <p className="text-red-700">GARBAGE</p>
-                    <p className="text-2xl font-bold text-slate-900">
-                      {session.total_trash || 0}
-                    </p>
-                  </div>
-
-                  <div className="bg-green-50 p-4 rounded-xl text-center">
-                    <p className="text-green-700">STRAIGHT</p>
-                    <p className="text-2xl font-bold text-slate-900">
-                      {session.total_straight || 0}
-                    </p>
-                  </div>
-
-                  <div className="bg-purple-50 p-4 rounded-xl text-center">
-                    <p className="text-purple-700">Case</p>
-                    <p className="text-2xl font-bold text-slate-900">
-                      {session.total_case || 0}
-                    </p>
-                  </div>
+                <p className="flex shrink-0 items-start gap-1.5 text-xs text-slate-500">
+                  <Icon name="calendar" size={15} /> {new Date(session.created_at).toLocaleString()}
+                </p>
+              </div>
+              {session.notes && (
+                <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
+                  <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-800"><Icon name="clipboard" size={14} /> Notes</p>
+                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600">{session.notes}</p>
                 </div>
-
-                <div className="mt-5 flex flex-wrap justify-between items-center gap-3">
-                  <p className="text-gray-600">
-                    Total Rows: {session.total_bags || 0}
-                  </p>
-
-                  <div className="flex gap-3">
-                    <Link
-                      href={`/reports/${session.id}`}
-                      className="bg-black text-white px-4 py-2 rounded-lg"
-                    >
-                      View Report
-                    </Link>
-
-                    <Link
-                      href={`/reports/${session.id}`}
-                      className="bg-orange-600 text-white px-4 py-2 rounded-lg"
-                    >
-                      Admin Edit
-                    </Link>
-
-                    <button
-                      onClick={() => deleteReport(session.id)}
-                      disabled={deletingId === session.id}
-                      className="bg-red-600 text-white px-4 py-2 rounded-lg disabled:bg-gray-400"
-                    >
-                      {deletingId === session.id ? "Deleting..." : "Delete"}
-                    </button>
-                  </div>
+              )}
+              <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-5">
+                <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
+                  <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-emerald-800"><Icon name="recycle" size={15} /> Bottles</p>
+                  <p className="text-2xl font-semibold tabular-nums text-emerald-950">{session.total_bottles || 0}</p>
+                </div>
+                <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                  <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500"><Icon name="bottle" size={15} /> Glass</p>
+                  <p className="text-2xl font-semibold tabular-nums text-slate-900">{session.total_glass || 0}</p>
+                </div>
+                <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                  <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500"><Icon name="trash" size={15} /> GARBAGE</p>
+                  <p className="text-2xl font-semibold tabular-nums text-slate-900">{session.total_trash || 0}</p>
+                </div>
+                <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                  <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500"><Icon name="check" size={15} /> STRAIGHT</p>
+                  <p className="text-2xl font-semibold tabular-nums text-slate-900">{session.total_straight || 0}</p>
+                </div>
+                <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                  <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500"><Icon name="layers" size={15} /> Case</p>
+                  <p className="text-2xl font-semibold tabular-nums text-slate-900">{session.total_case || 0}</p>
                 </div>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
+                <p className="text-sm text-slate-500">Total rows <span className="ml-1 font-semibold text-emerald-950">{session.total_bags || 0}</span></p>
+                <div className="flex flex-wrap gap-2">
+                  <Link href={`/reports/${session.id}`} className="bw-btn bw-btn-primary"><Icon name="file" size={17} /> View Report</Link>
+                  <Link href={`/reports/${session.id}`} className="bw-btn bw-btn-secondary"><Icon name="edit" size={17} /> Admin Edit</Link>
+                  <button onClick={() => deleteReport(session.id)} disabled={deletingId === session.id} className="bw-btn bw-btn-danger">
+                    <Icon name="trash" size={17} /> {deletingId === session.id ? "Deleting..." : "Delete"}
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

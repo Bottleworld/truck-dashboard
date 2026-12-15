@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SubscriptionAccessWatch from "./SubscriptionAccessWatch";
 import DevicePresenceTracker from "./DevicePresenceTracker";
+import AppShell from "./components/AppShell";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -51,14 +52,14 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <SubscriptionAccessWatch />
         <DevicePresenceTracker />
-        {children}
+        <AppShell>{children}</AppShell>
         <footer
-          className="w-full border-t border-slate-200 bg-white px-4 py-4 text-center text-xs text-slate-600"
+          className="bw-footer no-print"
           style={{ colorScheme: "light" }}
         >
           <span>© 2026 Bottle World. All Rights Reserved.</span>
           <span aria-hidden="true" className="mx-2">·</span>
-          <Link href="/copyright" className="font-semibold text-blue-700 underline-offset-2 hover:underline">
+          <Link href="/copyright" className="font-semibold text-emerald-800 underline-offset-2 hover:underline">
             Copyright &amp; IP Policy
           </Link>
         </footer>

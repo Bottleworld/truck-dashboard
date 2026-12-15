@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Icon from "@/app/components/Icon";
 import { supabase } from "@/lib/supabase";
 
 type Truck = {
@@ -60,52 +61,58 @@ export default function AdminTrucksPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 text-slate-900 p-10">
-      <div className="mb-6 flex justify-between items-center">
-        <Link href="/admin/dashboard" className="text-blue-600 text-lg">
-          ← Back to Admin
+    <div className="bw-page">
+      <div className="bw-section-header mb-6">
+        <Link href="/admin/dashboard" className="bw-btn bw-btn-ghost">
+          <Icon name="arrow-left" size={18} /> Back to Admin
         </Link>
-
-        <Link href="/" className="text-blue-600 text-lg">
-          View Main Dashboard
+        <Link href="/" className="bw-btn bw-btn-ghost">
+          <Icon name="dashboard" size={18} /> View Main Dashboard
         </Link>
       </div>
 
-      <div className="bg-white text-slate-900 rounded-2xl shadow-lg p-8 max-w-5xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
-          <h1 className="text-4xl font-bold">🚚 Manage Trucks</h1>
-
-          <Link href="/admin/trucks/new" className="bg-green-600 text-white px-6 py-3 rounded-xl text-lg">
-            + Add New Truck
-          </Link>
+      <div className="bw-section-header mb-7">
+        <div>
+          <p className="bw-eyebrow mb-2">Fleet management</p>
+          <h1 className="bw-heading">Manage Trucks</h1>
+          <p className="bw-subtitle mt-2">Keep your truck information and documents up to date.</p>
         </div>
+        <Link href="/admin/trucks/new" className="bw-btn bw-btn-primary">
+          <Icon name="plus" size={18} /> Add New Truck
+        </Link>
+      </div>
 
-        {trucks.length === 0 ? (
-          <p className="text-xl text-gray-500">No trucks found.</p>
-        ) : (
-          <div className="space-y-4">
-            {trucks.map((truck) => (
-              <div key={truck.id} className="border rounded-xl p-5 flex justify-between items-center">
-                <div>
-                  <h2 className="text-2xl font-bold">{truck.truck_name}</h2>
-                  <p className="text-gray-600">Plate: {truck.plate_number}</p>
-                  <p className="text-gray-600">VIN: {truck.vin}</p>
-                </div>
-
-                <div className="flex gap-3">
-                  <Link href={`/admin/trucks/${truck.id}/edit`} className="bg-black text-white px-6 py-3 rounded-xl">
-                    Edit
-                  </Link>
-
-                  <button onClick={() => deleteTruck(truck.id, truck.truck_name)} className="bg-red-600 text-white px-6 py-3 rounded-xl">
-                    Delete
-                  </button>
+      {trucks.length === 0 ? (
+        <div className="bw-panel p-10 text-center">
+          <div className="bw-icon-tile mx-auto mb-4"><Icon name="truck" size={24} /></div>
+          <p className="font-semibold text-slate-700">No trucks found.</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {trucks.map((truck) => (
+            <div key={truck.id} className="bw-panel flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              <div className="flex min-w-0 items-start gap-4">
+                <div className="bw-icon-tile shrink-0"><Icon name="truck" size={23} /></div>
+                <div className="min-w-0">
+                  <h2 className="text-xl font-semibold tracking-tight text-slate-900">{truck.truck_name}</h2>
+                  <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                    <div><dt className="inline text-slate-500">Plate: </dt><dd className="inline font-medium text-slate-700">{truck.plate_number}</dd></div>
+                    <div className="min-w-0 break-all"><dt className="inline text-slate-500">VIN: </dt><dd className="inline font-mono text-xs text-slate-700">{truck.vin}</dd></div>
+                  </dl>
                 </div>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+              <div className="flex shrink-0 gap-2">
+                <Link href={"/admin/trucks/" + truck.id + "/edit"} className="bw-btn bw-btn-secondary flex-1 sm:flex-none">
+                  <Icon name="edit" size={17} /> Edit
+                </Link>
+                <button onClick={() => deleteTruck(truck.id, truck.truck_name)} className="bw-btn bw-btn-danger flex-1 sm:flex-none">
+                  <Icon name="trash" size={17} /> Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import OwnerUnlockButton from "./OwnerUnlockButton";
+import Icon from "./components/Icon";
 
 const managers = ["VANESSA", "DOSTON", "BOBIR"];
 
@@ -63,23 +65,41 @@ export default function ManagerLogin() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-100 flex items-center justify-center p-6 text-slate-900" style={{ colorScheme: "light" }}>
-      <div className="bg-white rounded-3xl shadow-xl p-8 w-full max-w-md border border-slate-200">
+    <main className="bw-login" style={{ colorScheme: "light" }}>
+      <div className="bw-login-frame">
+        <aside className="bw-login-story">
+          <div className="bw-login-kicker"><Icon name="recycle" size={21} />Bottle World Operations</div>
+          <h2>A better flow.<br /> <span>For every bottle.</span></h2>
+          <p>Your daily operations, together in one place. Receive trucks, count bottles, and keep every report in order.</p>
+          <div className="bw-login-features">
+            <div><Icon name="truck" size={19} />Truck receiving</div>
+            <div><Icon name="bottle" size={19} />Bottle &amp; bag counting</div>
+            <div><Icon name="file" size={19} />Reports &amp; history</div>
+          </div>
+          <div className="bw-login-orbit" aria-hidden="true" />
+        </aside>
+        <section className="bw-login-form" aria-label="Manager login">
+        <Image src="/icon.png" alt="" width={60} height={60} className="bw-login-logo" priority />
         <OwnerUnlockButton asTitle />
-        <p className="text-slate-600 text-center mb-8">Manager Login</p>
-        <label htmlFor="manager" className="block mb-2 font-semibold text-lg text-slate-800">Choose the Manager</label>
+        <p className="bw-login-description">Welcome back. Sign in to your workspace.</p>
+        <label htmlFor="manager" className="bw-field-label">Choose the Manager</label>
+        <div className="bw-field-icon mb-5">
+        <Icon name="users" size={18} />
         <select
           id="manager"
           name="username"
           autoComplete="username"
           value={selectedManager}
           onChange={(e) => setSelectedManager(e.target.value)}
-          className="w-full border border-slate-300 p-4 rounded-xl text-xl mb-5 bg-white text-slate-900"
+          className="bw-input"
         >
           <option value="">Select manager</option>
           {managers.map((manager) => <option key={manager} value={manager}>{manager}</option>)}
         </select>
-        <label htmlFor="password" className="block mb-2 font-semibold text-lg text-slate-800">Password</label>
+        </div>
+        <label htmlFor="password" className="bw-field-label">Password</label>
+        <div className="bw-field-icon mb-6">
+        <Icon name="lock" size={18} />
         <input
           id="password"
           name="password"
@@ -88,19 +108,22 @@ export default function ManagerLogin() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Use saved password / Face ID"
-          className="w-full border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 p-4 rounded-xl text-xl mb-6"
+          className="bw-input"
           onKeyDown={(e) => { if (e.key === "Enter") void login(); }}
         />
+        </div>
         <button
           onClick={() => void login()}
           disabled={loggingIn || !selectedManager || !password}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-xl text-xl font-bold disabled:opacity-50"
-        >{loggingIn ? "Logging in..." : "Login"}</button>
-        <p className="mt-5 text-center text-xs">
-          <Link href="/copyright" className="font-semibold text-blue-700 underline underline-offset-2 hover:underline">
+          className="bw-btn bw-btn-primary w-full"
+        >{loggingIn ? "Logging in..." : "Login"}<Icon name="arrow-right" size={17} /></button>
+        <p className="bw-login-help"><Icon name="shield" size={13} />Secure manager access</p>
+        <p className="mt-6 border-t border-emerald-950/8 pt-5 text-center text-[10px]">
+          <Link href="/copyright" className="font-medium text-emerald-800 underline-offset-4 hover:underline">
             Copyright &amp; IP Policy
           </Link>
         </p>
+        </section>
       </div>
     </main>
   );
