@@ -99,7 +99,7 @@ export default function DashboardPage() {
     const rows = data || [];
 
     setStats({
-      trucks: rows.length,
+      trucks: rows.filter(row => !row.location_id).length,
       bags: rows.reduce((sum, item) => sum + (item.total_bags || 0), 0),
       bottles: rows.reduce((sum, item) => sum + (item.total_bottles || 0), 0),
     });
