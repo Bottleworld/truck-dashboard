@@ -68,7 +68,7 @@ export default function ManagerLogin() {
     <main className="bw-login" style={{ colorScheme: "light" }}>
       <div className="bw-login-frame">
         <aside className="bw-login-story">
-          <div className="bw-login-kicker"><Icon name="recycle" size={21} />Bottle World Operations</div>
+          <div className="bw-login-kicker"><Icon name="bottle" size={24} />Bottle World Operations</div>
           <h2>A better flow.<br /> <span>For every bottle.</span></h2>
           <p>Your daily operations, together in one place. Receive trucks, count bottles, and keep every report in order.</p>
           <div className="bw-login-features">

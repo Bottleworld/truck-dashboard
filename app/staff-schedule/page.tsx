@@ -160,11 +160,11 @@ export default function StaffSchedulePage() {
 
   return (
     <div className="bw-page">
+      <Link href="/admin/dashboard" className="bw-btn bw-btn-secondary mb-5">
+        <Icon name="arrow-left" size={18} /> Back to Admin
+      </Link>
       <div className="bw-section-header mb-7">
         <div>
-          <Link href="/admin/dashboard" className="hidden text-emerald-700">
-            <Icon name="arrow-left" size={18} /> Back to Admin
-          </Link>
           <p className="bw-eyebrow mb-2">Daily team activity</p>
           <h1 className="bw-heading">Workers Bag Schedule</h1>
           <p className="bw-subtitle mt-2">Each cell is saved with automatic time stamp.</p>

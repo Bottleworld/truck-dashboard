@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 
 type CountType = "bottle" | "glass" | "garbich" | "straight" | "case";
 
-const countIcons = { bottle: "recycle", glass: "bottle", garbich: "trash", straight: "check", case: "layers" } as const;
+const countIcons = { bottle: "bottle", glass: "bottle", garbich: "trash", straight: "check", case: "layers" } as const;
 
 export default function ReportPage() {
   const params = useParams();
