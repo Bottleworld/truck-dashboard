@@ -48,17 +48,17 @@ export default function SubscriptionPaywall({ available, monthlyLink, yearlyLink
           {available ? (
             <div className="grid gap-3">
               {sandbox && <p className="text-sm font-semibold text-emerald-700 bg-emerald-50 px-4 py-3 rounded-xl">Sandbox preview — no real money will be charged.</p>}
-              <a href={monthlyLink} className="block rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-center p-5 font-bold focus-visible:outline-4 focus-visible:outline-emerald-300">
+              <a href={monthlyLink} className="block rounded-2xl border-2 border-emerald-950 bg-emerald-800 hover:bg-emerald-950 text-white text-center p-5 font-bold focus-visible:outline-4 focus-visible:outline-emerald-800">
                 <span className="block text-xl">Subscribe Monthly — $89.99</span>
                 <span className="block text-sm font-medium opacity-90 mt-1">Automatically renews every month until canceled</span>
               </a>
-              <a href={yearlyLink} className="block rounded-2xl border-2 border-slate-200 hover:border-emerald-500 bg-white text-slate-900 text-center p-5 font-bold focus-visible:outline-4 focus-visible:outline-emerald-300">
+              <a href={yearlyLink} className="block rounded-2xl border-2 border-emerald-800 hover:border-emerald-950 bg-emerald-50 hover:bg-emerald-100 text-slate-900 text-center p-5 font-bold focus-visible:outline-4 focus-visible:outline-emerald-800">
                 <span className="block text-xl">Subscribe Yearly — $899</span>
                 <span className="block text-sm font-medium text-slate-600 mt-1">Save $180.88 per year — renews yearly</span>
               </a>
             </div>
           ) : (
-            <a href="/" className="block rounded-2xl bg-emerald-600 text-white text-center p-4 font-bold">Try Again</a>
+            <a href="/" className="bw-btn bw-btn-primary w-full">Try Again</a>
           )}
           <p className="text-center text-xs leading-6 text-slate-500 mt-6">
             <Icon name="lock" size={13} className="mr-1" />Secure checkout by Stripe. Once your payment is confirmed, return here to sign in.

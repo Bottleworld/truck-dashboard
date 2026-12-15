@@ -255,7 +255,7 @@ export default function TruckPage() {
           {bags.map((bag, index) => (
             <div
               key={index}
-              className="grid grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 lg:grid-cols-[2rem_minmax(8rem,1.2fr)_minmax(6rem,1fr)_auto_auto] lg:gap-3 lg:p-4"
+              className="bw-count-row grid grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 lg:grid-cols-[2rem_minmax(8rem,1.2fr)_minmax(6rem,1fr)_auto_auto] lg:gap-3 lg:p-4"
             >
               <span className="text-xs font-semibold tabular-nums text-slate-400">#{index + 1}</span>
               <select
@@ -347,7 +347,7 @@ export default function TruckPage() {
             <p className="mt-2 break-words text-2xl font-semibold tabular-nums text-emerald-950">{totalRows}</p>
           </div>
           <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4">
-            <Icon name="recycle" size={18} className="mb-3 text-emerald-600" />
+            <Icon name="bottle" size={22} className="mb-3 text-emerald-800" />
             <p className="text-xs font-medium text-emerald-800">Total Bottles</p>
             <p className="mt-2 break-words text-2xl font-semibold tabular-nums text-emerald-950">{totalBottles}</p>
           </div>

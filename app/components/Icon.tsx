@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 const artwork = {
-  bottle: <><path d="M9 3h6M10 3v4l-3 4v8a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-8l-3-4V3" /><path d="M7 13h10M7 17h10" /></>,
+  bottle: <><rect x="9" y="2" width="6" height="3" rx="1" /><path d="M10 5v3c0 1-3 2-3 5v7a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-7c0-3-3-4-3-5V5" /><path d="M7 13h10M7 18h10M10 9h4" /></>,
   recycle: <><path d="m7 7 3-5 3 5M10 2l4 7M17 8l5 1-2 5M22 9l-6 3M17 19l-3 3-3-4M14 22l-1-7M6 18H3l-2-4 3-5M1 14h6" /></>,
   truck: <><path d="M3 5h11v12H3zM14 9h4l3 4v4h-7M14 13h7" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /></>,
   bag: <><path d="M5 7h14l1 14H4L5 7Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></>,
@@ -47,7 +47,7 @@ const artwork = {
 
 export type IconName = keyof typeof artwork;
 
-export default function Icon({ name, size = 20, className = "", strokeWidth = 1.8 }: {
+export default function Icon({ name, size = 20, className = "", strokeWidth = 2 }: {
   name: IconName;
   size?: number;
   className?: string;

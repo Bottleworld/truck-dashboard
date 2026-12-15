@@ -22,9 +22,14 @@ export default function AdminDashboardPage() {
           <h1 className="bw-heading">Admin Panel</h1>
           <p className="bw-subtitle mt-2">Your trucks, team and business activity in one place.</p>
         </div>
-        <button onClick={logout} className="bw-btn bw-btn-secondary">
-          <Icon name="logout" size={18} /> Logout
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/dashboard" className="bw-btn bw-btn-secondary">
+            <Icon name="arrow-left" size={18} /> Back to Dashboard
+          </Link>
+          <button onClick={logout} className="bw-btn bw-btn-secondary">
+            <Icon name="logout" size={18} /> Logout
+          </button>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

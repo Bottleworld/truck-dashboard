@@ -126,7 +126,7 @@ export default function HistoryPage() {
               )}
               <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-5">
                 <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
-                  <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-emerald-800"><Icon name="recycle" size={15} /> Bottles</p>
+                  <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-emerald-800"><Icon name="bottle" size={18} /> Bottles</p>
                   <p className="text-2xl font-semibold tabular-nums text-emerald-950">{session.total_bottles || 0}</p>
                 </div>
                 <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
