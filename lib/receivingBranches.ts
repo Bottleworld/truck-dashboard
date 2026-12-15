@@ -1,12 +1,18 @@
 export const BRANCHES = [
-  { id: "moffat", address: "350 Moffat St, Brooklyn, NY 11207", search: "350 Moffat Street, Brooklyn, NY 11237", number: "350", street: "moffat", bbl: "3034480118" },
-  { id: "liberty", address: "576 Liberty Ave, Brooklyn, NY 11207", search: "576 Liberty Avenue, Brooklyn, NY 11207", number: "576", street: "liberty", bbl: "3039800015" },
-  { id: "decatur", address: "16-60 Decatur St, Ridgewood, NY 11385", search: "16-60 Decatur Street, Queens, NY 11385", number: "16-60", street: "decatur", bbl: null },
+  { id: "moffat", address: "350 Moffat St, Brooklyn, NY 11207" },
+  { id: "liberty", address: "576 Liberty Ave, Brooklyn, NY 11207" },
+  { id: "decatur", address: "16-60 Decatur St, Ridgewood, NY 11385" },
 ] as const;
 export type BranchId = typeof BRANCHES[number]["id"];
 export type BranchSource = "automatic" | "manual";
 export type ReceivingLocation = { branch: BranchId; source: BranchSource };
 export type BranchPoint = { id: BranchId; lat: number; lon: number };
+// Public branch coordinates resolved successfully in the Vercel preview using NYC GeoSearch / public geocoders.
+export const BRANCH_POINTS: BranchPoint[] = [
+  {id:"moffat",lat:40.6912651,lon:-73.9024799},
+  {id:"liberty",lat:40.6753602,lon:-73.8885477},
+  {id:"decatur",lat:40.695420601878,lon:-73.900589531176},
+];
 export function isBranchId(value: unknown): value is BranchId {
   return BRANCHES.some(b => b.id === value);
 }

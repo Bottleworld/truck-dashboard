@@ -19,7 +19,6 @@ export async function proxy(request: NextRequest) {
     path === "/api/stripe-sandbox-webhook" ||
     path === "/api/subscription-status" ||
     path === "/api/device-ping" ||
-    path === "/api/branch-locations" ||
     path === "/api/manager-login" ||
     path === "/api/manager-session" ||
     path === "/api/site-owner" ||

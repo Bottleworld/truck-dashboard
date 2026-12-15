@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Icon from "./Icon";
-import { BRANCHES, branchAddress, isBranchId, matchBranch, type BranchPoint, type ReceivingLocation } from "@/lib/receivingBranches";
+import { BRANCHES, BRANCH_POINTS, branchAddress, isBranchId, matchBranch, type ReceivingLocation } from "@/lib/receivingBranches";
 
 type Detection = { location: ReceivingLocation | null; message: string };
 let pending: Promise<Detection> | null = null;
@@ -11,15 +11,10 @@ function detect(): Promise<Detection> {
   if (pending) return pending;
   const work = new Promise<Detection>((resolve) => {
     if (!navigator.geolocation) { resolve({location:null,message:"Location is not supported on this device."}); return; }
-    navigator.geolocation.getCurrentPosition(async ({coords}) => {
-      try {
-        const response = await fetch("/api/branch-locations", {signal:AbortSignal.timeout(10000)});
-        if (!response.ok) throw new Error("Unavailable");
-        const {points} = await response.json() as {points:BranchPoint[]};
-        const branch = matchBranch(coords.latitude,coords.longitude,coords.accuracy,points);
-        resolve(branch ? {location:{branch,source:"automatic"},message:"Location detected automatically."} :
-          {location:null,message:"No nearby branch could be identified reliably. Select the receiving location."});
-      } catch { resolve({location:null,message:"Automatic branch detection unavailable. Select the receiving location."}); }
+    navigator.geolocation.getCurrentPosition(({coords}) => {
+      const branch = matchBranch(coords.latitude,coords.longitude,coords.accuracy,BRANCH_POINTS);
+      resolve(branch ? {location:{branch,source:"automatic"},message:"Location detected automatically."} :
+        {location:null,message:"No nearby branch could be identified reliably. Select the receiving location."});
     }, error => resolve({location:null,message:error.code === 1 ? "Location permission denied. Select the receiving location manually." : "Location unavailable. Select the receiving location manually."}),
     {enableHighAccuracy:true,maximumAge:0,timeout:12000});
   });
