@@ -254,26 +254,26 @@ export default function DashboardPage() {
           <span className="bw-badge"><Icon name="refresh" size={14} /> Auto refresh every 5s</span>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 min-[700px]:grid-cols-2">
           {trucks.map((truck) => {
             const status = getDocsStatus(truck);
             return (
-              <div key={truck.id} className="rounded-2xl border-2 border-[#a7c4b2] bg-[#eef5f0] p-3 shadow-sm">
-                {status.level === "expired" && (
-                  <div className="mb-3 inline-flex items-center gap-2 rounded-lg border-2 border-red-400 bg-red-50 px-3 py-2 text-sm font-bold text-red-900">
-                    <Icon name="warning" size={15} />{status.text}
-                  </div>
-                )}
-                <div className="flex items-stretch gap-2 sm:gap-3">
-                  <Link href={`/trucks/${truck.truck_number}`} className="group flex min-h-24 min-w-0 flex-1 items-center gap-2 rounded-xl border-2 border-[#125d3b] bg-[#125d3b] p-3 text-white shadow-sm transition-colors hover:border-[#0c452a] hover:bg-[#0c452a] sm:gap-3 sm:p-4">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/40 bg-white/10 text-white sm:h-11 sm:w-11"><Icon name="truck" size={27} strokeWidth={2.2} /></span>
-                    <span className="min-w-0 flex-1">
+              <div key={truck.id} className="flex rounded-2xl border-2 border-[#a7c4b2] bg-[#eef5f0] p-3 shadow-sm">
+                <div className="flex w-full items-stretch gap-2 xl:gap-3">
+                  <Link href={`/trucks/${truck.truck_number}`} className="group grid min-h-28 min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border-2 border-[#125d3b] bg-[#125d3b] p-3 text-white shadow-sm transition-colors hover:border-[#0c452a] hover:bg-[#0c452a] xl:grid-cols-[auto_minmax(0,1fr)_auto_auto] xl:gap-3 xl:p-4">
+                    <span className="col-start-1 row-start-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/40 bg-white/10 text-white xl:h-11 xl:w-11"><Icon name="truck" size={27} strokeWidth={2.2} /></span>
+                    <span className="col-start-2 row-start-1 min-w-0">
                       <span className="block break-words text-base font-bold text-white sm:text-lg">{truck.truck_name}</span>
                       <span className="mt-1 block text-sm font-medium text-white">Truck #{truck.truck_number}</span>
                     </span>
-                    <span className="flex shrink-0 items-center gap-1 rounded-lg bg-white p-1.5 text-sm font-bold text-[#125d3b] sm:px-3 sm:py-2"><span className="hidden sm:inline">Start</span><Icon name="arrow-right" size={19} strokeWidth={2.2} /></span>
+                    {status.level === "expired" && (
+                      <span className="col-span-3 col-start-1 row-start-2 inline-flex max-w-full items-center justify-center gap-1.5 justify-self-center rounded-lg border-2 border-red-400 bg-red-50 px-2 py-1.5 text-center text-xs font-bold text-red-900 xl:col-span-1 xl:col-start-3 xl:row-start-1">
+                        <Icon name="warning" size={15} /><span className="min-w-0 break-words">{status.text}</span>
+                      </span>
+                    )}
+                    <span className="col-start-3 row-start-1 flex shrink-0 items-center gap-1 rounded-lg bg-white p-1.5 text-sm font-bold text-[#125d3b] lg:px-3 lg:py-2 xl:col-start-4"><span className="hidden lg:inline">Start</span><Icon name="arrow-right" size={19} strokeWidth={2.2} /></span>
                   </Link>
-                  <Link href={`/trucks-info/${truck.truck_number}`} aria-label={`View documents for ${truck.truck_name}`} className="relative flex w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#125d3b] bg-white text-[#125d3b] shadow-sm transition-colors hover:bg-[#dceee3] sm:w-12">
+                  <Link href={`/trucks-info/${truck.truck_number}`} aria-label={`View documents for ${truck.truck_name}`} className="relative flex w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#125d3b] bg-white text-[#125d3b] shadow-sm transition-colors hover:bg-[#dceee3] xl:w-12">
                     {status.level === "expired" && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-red-600" />}
                     {status.level === "soon" && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-red-500" />}
                     {status.level === "warning" && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-amber-400" />}
@@ -283,17 +283,17 @@ export default function DashboardPage() {
               </div>
             );
           })}
-          <div className="rounded-2xl border-2 border-[#a7c4b2] bg-[#eef5f0] p-3 shadow-sm">
-            <div className="flex items-stretch gap-2 sm:gap-3">
-              <Link href="/custom-truck" className="group flex min-h-24 min-w-0 flex-1 items-center gap-2 rounded-xl border-2 border-[#125d3b] bg-[#125d3b] p-3 text-white shadow-sm transition-colors hover:border-[#0c452a] hover:bg-[#0c452a] sm:gap-3 sm:p-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/40 bg-white/10 text-white sm:h-11 sm:w-11"><Icon name="plus" size={27} strokeWidth={2.2} /></span>
-                <span className="min-w-0 flex-1">
+          <div className="flex rounded-2xl border-2 border-[#a7c4b2] bg-[#eef5f0] p-3 shadow-sm">
+            <div className="flex w-full items-stretch gap-2 xl:gap-3">
+              <Link href="/custom-truck" className="group grid min-h-28 min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border-2 border-[#125d3b] bg-[#125d3b] p-3 text-white shadow-sm transition-colors hover:border-[#0c452a] hover:bg-[#0c452a] xl:gap-3 xl:p-4">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/40 bg-white/10 text-white xl:h-11 xl:w-11"><Icon name="plus" size={27} strokeWidth={2.2} /></span>
+                <span className="min-w-0">
                   <span className="block break-words text-base font-bold text-white sm:text-lg">Custom Truck</span>
                   <span className="mt-1 block text-sm font-medium text-white">Create a customer receiving report</span>
                 </span>
-                <span className="flex shrink-0 items-center gap-1 rounded-lg bg-white p-1.5 text-sm font-bold text-[#125d3b] sm:px-3 sm:py-2"><span className="hidden sm:inline">Start</span><Icon name="arrow-right" size={19} strokeWidth={2.2} /></span>
+                <span className="flex shrink-0 items-center gap-1 rounded-lg bg-white p-1.5 text-sm font-bold text-[#125d3b] lg:px-3 lg:py-2"><span className="hidden lg:inline">Start</span><Icon name="arrow-right" size={19} strokeWidth={2.2} /></span>
               </Link>
-              <Link href="/custom-truck" aria-label="Create a custom truck report" className="flex w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#125d3b] bg-white text-[#125d3b] shadow-sm transition-colors hover:bg-[#dceee3] sm:w-12">
+              <Link href="/custom-truck" aria-label="Create a custom truck report" className="flex w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#125d3b] bg-white text-[#125d3b] shadow-sm transition-colors hover:bg-[#dceee3] xl:w-12">
                 <Icon name="plus" size={23} strokeWidth={2.2} />
               </Link>
             </div>
