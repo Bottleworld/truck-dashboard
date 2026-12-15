@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Icon from "@/app/components/Icon";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
@@ -144,7 +145,7 @@ export default function DashboardPage() {
     if (expired) {
       return {
         level: "expired",
-        text: `⚠️ Update ${expired.name}`,
+        text: `Update ${expired.name}`,
       };
     }
 
@@ -171,188 +172,140 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 text-slate-900 p-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="rounded-[2rem] bg-white/80 backdrop-blur border border-white shadow-xl p-8 mb-8">
-          <div className="flex justify-between items-start gap-6">
-            <div>
-              <div
-                role="status"
-                aria-live="polite"
-                className="inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 px-4 py-2 rounded-full text-sm font-bold mb-4"
-              >
-                {subscriptionStatusError
-                  ? "Subscription status temporarily unavailable"
-                  : isSiteOwner
-                    ? "● OWNER INSPECTION ACCESS"
-                    : subscriptionDays === null
-                    ? "Checking subscription..."
-                    : `● SUBSCRIPTION ACTIVE FOR ${subscriptionDays} ${subscriptionDays === 1 ? "DAY" : "DAYS"}`}
-              </div>
-
-              <h1 className="text-5xl font-black tracking-tight">
-                Bottle World
-              </h1>
-
-              <p className="text-xl text-slate-500 mt-2">
-                Truck receiving, bottle count, reports, and history.
-              </p>
-
-              {managerName && (
-                <p className="text-lg text-slate-600 mt-3">
-                  Logged in as:{" "}
-                  <span className="font-black text-blue-700">
-                    {managerName}
-                  </span>
-                </p>
-              )}
-            </div>
-
-            <div className="flex gap-3 flex-wrap justify-end">
-              {isSiteOwner && (
-                <Link
-                  href="/owner/devices"
-                  className="bg-blue-600 text-white px-6 py-4 rounded-2xl text-lg font-bold shadow hover:bg-blue-700 transition"
-                >
-                  📊 Device Activity
-                </Link>
-              )}
-              <Link
-                href="/history"
-                className="bg-slate-900 text-white px-6 py-4 rounded-2xl text-lg font-bold shadow hover:bg-slate-700 transition"
-              >
-                📋 History
-              </Link>
-
-              <Link
-                href="/admin"
-                className="bg-white text-slate-900 border px-6 py-4 rounded-2xl text-lg font-bold shadow hover:bg-slate-50 transition"
-              >
-                🔐 Admin
-              </Link>
-
-              <button
-                onClick={logout}
-                className="bg-red-600 text-white px-6 py-4 rounded-2xl text-lg font-bold shadow hover:bg-red-500 transition"
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-3 gap-6 mb-8">
-          <div className="bg-white rounded-[2rem] p-7 shadow-lg border border-white">
-            <div className="text-4xl mb-4">🚚</div>
-            <p className="text-slate-500 font-semibold">Today Trucks</p>
-            <p className="text-5xl font-black mt-2">{stats.trucks}</p>
-          </div>
-
-          <div className="bg-white rounded-[2rem] p-7 shadow-lg border border-white">
-            <div className="text-4xl mb-4">🛍️</div>
-            <p className="text-slate-500 font-semibold">Today Bags</p>
-            <p className="text-5xl font-black mt-2">{stats.bags}</p>
-          </div>
-
-          <div className="bg-white rounded-[2rem] p-7 shadow-lg border border-white">
-            <div className="text-4xl mb-4">♻️</div>
-            <p className="text-slate-500 font-semibold">Today Bottles</p>
-            <p className="text-5xl font-black mt-2">{stats.bottles}</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-[2rem] shadow-xl border border-white p-8">
-          <div className="flex justify-between items-end mb-7">
-            <div>
-              <h2 className="text-3xl font-black">Trucks</h2>
-              <p className="text-slate-500 mt-1">
-                Tap a truck to start a receiving report.
-              </p>
-            </div>
-
-            <span className="bg-green-100 text-green-700 px-4 py-2 rounded-full font-bold">
-              Auto refresh every 5s
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-5">
-            {trucks.map((truck) => {
-              const status = getDocsStatus(truck);
-
-              return (
-                <div
-                  key={truck.id}
-                  className="group bg-slate-50 rounded-3xl p-4 border hover:shadow-lg transition"
-                >
-                  {status.level === "expired" && (
-                    <div className="mb-3 inline-flex bg-red-100 text-red-700 border border-red-300 px-4 py-2 rounded-full text-sm font-bold">
-                      {status.text}
-                    </div>
-                  )}
-
-                  <div className="flex gap-3">
-                    <Link
-                      href={`/trucks/${truck.truck_number}`}
-                      className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-7 rounded-2xl text-2xl font-black shadow hover:scale-[1.01] transition"
-                    >
-                      <div className="flex justify-between items-center">
-                        <span>🚚 {truck.truck_name}</span>
-                        <span className="text-blue-100 text-lg">Start →</span>
-                      </div>
-                    </Link>
-
-                    <Link
-                      href={`/trucks-info/${truck.truck_number}`}
-                      className="relative bg-white hover:bg-slate-100 px-6 flex items-center justify-center rounded-2xl text-3xl border shadow-sm transition"
-                    >
-                      {status.level === "expired" && (
-                        <span className="absolute -top-2 -right-2 w-5 h-5 bg-red-600 rounded-full border-2 border-white animate-pulse"></span>
-                      )}
-
-                      {status.level === "soon" && (
-                        <span className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 rounded-full border-2 border-white animate-pulse"></span>
-                      )}
-
-                      {status.level === "warning" && (
-                        <span className="absolute -top-2 -right-2 w-5 h-5 bg-yellow-400 rounded-full border-2 border-white"></span>
-                      )}
-
-                      ⓘ
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-
-            <div className="group bg-slate-50 rounded-3xl p-4 border hover:shadow-lg transition">
-              <div className="flex gap-3">
-                <Link
-                  href="/custom-truck"
-                  className="flex-1 bg-gradient-to-r from-slate-900 to-slate-700 text-white p-7 rounded-2xl text-2xl font-black shadow hover:scale-[1.01] transition"
-                >
-                  <div className="flex justify-between items-center">
-                    <span>➕ Custom Truck</span>
-                    <span className="text-slate-300 text-lg">Start →</span>
-                  </div>
-                </Link>
-
-                <Link
-                  href="/custom-truck"
-                  className="bg-white hover:bg-slate-100 px-6 flex items-center justify-center rounded-2xl text-3xl border shadow-sm transition"
-                >
-                  +
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {trucks.length === 0 && (
-            <div className="border-2 border-dashed rounded-3xl p-12 text-center text-slate-500 mt-5">
-              No trucks found. Add trucks from Admin Panel.
-            </div>
+    <div className="bw-page">
+      <div className="bw-section-header mb-7">
+        <div>
+          <p className="bw-eyebrow mb-2">Operations overview</p>
+          <h1 className="bw-heading">Today at Bottle World</h1>
+          <p className="bw-subtitle mt-2">Truck receiving, bottle counts, and reports in one place.</p>
+          {managerName && (
+            <p className="mt-3 flex items-center gap-2 text-sm text-slate-500">
+              <Icon name="users" size={16} />
+              Logged in as <span className="font-semibold text-emerald-900">{managerName}</span>
+            </p>
           )}
         </div>
+        <div className="flex flex-wrap gap-2">
+          {isSiteOwner && (
+            <Link href="/owner/devices" className="bw-btn bw-btn-secondary">
+              <Icon name="activity" size={18} /> Device Activity
+            </Link>
+          )}
+          <Link href="/history" className="bw-btn bw-btn-secondary">
+            <Icon name="history" size={18} /> History
+          </Link>
+          <Link href="/admin" className="bw-btn bw-btn-secondary">
+            <Icon name="shield" size={18} /> Admin
+          </Link>
+          <button onClick={logout} className="bw-btn bw-btn-ghost">
+            <Icon name="logout" size={18} /> Logout
+          </button>
+        </div>
       </div>
+
+      <div
+        role="status"
+        aria-live="polite"
+        className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/80 px-4 py-3 text-xs font-semibold tracking-wide text-emerald-900"
+      >
+        <Icon name={subscriptionStatusError ? "warning" : "shield"} size={16} />
+        {subscriptionStatusError
+          ? "Subscription status temporarily unavailable"
+          : isSiteOwner
+            ? "OWNER INSPECTION ACCESS"
+            : subscriptionDays === null
+              ? "Checking subscription..."
+              : `SUBSCRIPTION ACTIVE FOR ${subscriptionDays} ${subscriptionDays === 1 ? "DAY" : "DAYS"}`}
+      </div>
+
+      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="bw-panel p-5 sm:p-6">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <p className="text-sm font-medium text-slate-500">Today Trucks</p>
+            <span className="bw-icon-tile"><Icon name="truck" size={22} /></span>
+          </div>
+          <p className="text-4xl font-semibold tracking-tight tabular-nums text-emerald-950">{stats.trucks}</p>
+          <p className="mt-2 text-xs text-slate-500">Receiving reports today</p>
+        </div>
+        <div className="bw-panel p-5 sm:p-6">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <p className="text-sm font-medium text-slate-500">Today Bags</p>
+            <span className="bw-icon-tile"><Icon name="bag" size={22} /></span>
+          </div>
+          <p className="text-4xl font-semibold tracking-tight tabular-nums text-emerald-950">{stats.bags}</p>
+          <p className="mt-2 text-xs text-slate-500">Total rows received</p>
+        </div>
+        <div className="rounded-2xl border border-emerald-900 bg-emerald-900 p-5 text-white shadow-sm sm:p-6">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <p className="text-sm font-medium text-emerald-100">Today Bottles</p>
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-emerald-100"><Icon name="recycle" size={22} /></span>
+          </div>
+          <p className="text-4xl font-semibold tracking-tight tabular-nums">{stats.bottles}</p>
+          <p className="mt-2 text-xs text-emerald-100">Bottles counted today</p>
+        </div>
+      </div>
+
+      <section className="bw-panel p-4 sm:p-6" aria-labelledby="trucks-heading">
+        <div className="bw-section-header mb-6">
+          <div>
+            <h2 id="trucks-heading" className="text-xl font-semibold tracking-tight text-emerald-950">Your trucks</h2>
+            <p className="bw-subtitle mt-1">Choose a truck to start a receiving report.</p>
+          </div>
+          <span className="bw-badge"><Icon name="refresh" size={14} /> Auto refresh every 5s</span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          {trucks.map((truck) => {
+            const status = getDocsStatus(truck);
+            return (
+              <div key={truck.id} className="rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-emerald-300">
+                {status.level === "expired" && (
+                  <div className="mb-3 inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+                    <Icon name="warning" size={15} />{status.text}
+                  </div>
+                )}
+                <div className="flex items-stretch gap-3">
+                  <Link href={`/trucks/${truck.truck_number}`} className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2 transition-colors hover:bg-emerald-50">
+                    <span className="bw-icon-tile shrink-0"><Icon name="truck" size={24} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words text-lg font-semibold text-emerald-950">{truck.truck_name}</span>
+                      <span className="mt-1 block text-xs text-slate-500">Truck #{truck.truck_number}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-emerald-700"><span className="hidden sm:inline">Start</span><Icon name="arrow-right" size={18} /></span>
+                  </Link>
+                  <Link href={`/trucks-info/${truck.truck_number}`} aria-label={`View documents for ${truck.truck_name}`} className="relative flex w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">
+                    {status.level === "expired" && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-red-600" />}
+                    {status.level === "soon" && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-red-500" />}
+                    {status.level === "warning" && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-amber-400" />}
+                    <Icon name="info" size={20} />
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+          <div className="rounded-2xl border border-dashed border-emerald-300 bg-emerald-50/50 p-4 transition-colors hover:bg-emerald-50">
+            <div className="flex items-stretch gap-3">
+              <Link href="/custom-truck" className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2">
+                <span className="bw-icon-tile shrink-0"><Icon name="plus" size={24} /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-lg font-semibold text-emerald-950">Custom Truck</span>
+                  <span className="mt-1 block text-xs text-slate-500">Create a customer receiving report</span>
+                </span>
+                <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-emerald-700"><span className="hidden sm:inline">Start</span><Icon name="arrow-right" size={18} /></span>
+              </Link>
+              <Link href="/custom-truck" aria-label="Create a custom truck report" className="flex w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-white text-emerald-700 transition-colors hover:bg-emerald-100">
+                <Icon name="plus" size={20} />
+              </Link>
+            </div>
+          </div>
+        </div>
+        {trucks.length === 0 && (
+          <div className="mt-5 rounded-xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500">
+            <Icon name="truck" size={28} className="mx-auto mb-3 text-slate-400" />
+            No trucks found. Add trucks from Admin Panel.
+          </div>
+        )}
+      </section>
     </div>
   );
 }

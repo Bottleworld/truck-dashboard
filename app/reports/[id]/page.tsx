@@ -3,10 +3,13 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import Icon from "@/app/components/Icon";
 import jsPDF from "jspdf";
 import { supabase } from "@/lib/supabase";
 
 type CountType = "bottle" | "glass" | "garbich" | "straight" | "case";
+
+const countIcons = { bottle: "recycle", glass: "bottle", garbich: "trash", straight: "check", case: "layers" } as const;
 
 export default function ReportPage() {
   const params = useParams();
@@ -62,23 +65,23 @@ export default function ReportPage() {
 
   function getItemTypeAndCount(bag: any) {
     if ((bag.bottle_count || 0) > 0) {
-      return { type: "Bottle ♻️", count: bag.bottle_count };
+      return { type: "Bottle", count: bag.bottle_count };
     }
 
     if ((bag.glass_count || 0) > 0) {
-      return { type: "Glass 🍾", count: bag.glass_count };
+      return { type: "Glass", count: bag.glass_count };
     }
 
     if ((bag.trash_count || 0) > 0) {
-      return { type: "GARBAGE 🗑️", count: bag.trash_count };
+      return { type: "GARBAGE", count: bag.trash_count };
     }
 
     if ((bag.straight_count || 0) > 0) {
-      return { type: "STRAIGHT ✅", count: bag.straight_count };
+      return { type: "STRAIGHT", count: bag.straight_count };
     }
 
     if ((bag.case_count || 0) > 0) {
-      return { type: "Case 📦", count: bag.case_count };
+      return { type: "Case", count: bag.case_count };
     }
 
     return { type: "Empty", count: 0 };
@@ -296,158 +299,96 @@ export default function ReportPage() {
   );
 
   if (loading) {
-    return <div className="p-10 text-xl">Loading...</div>;
+    return <div className="bw-page"><div className="bw-panel flex items-center gap-2 p-6 text-slate-500" role="status"><Icon name="refresh" size={18} /> Loading...</div></div>;
   }
 
   if (!session) {
-    return <div className="p-10 text-xl">Report not found</div>;
+    return <div className="bw-page"><div className="bw-panel p-6 text-slate-500">Report not found</div></div>;
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 text-slate-900 p-8">
-      <div className="no-print mb-6 flex gap-4 items-center flex-wrap">
-        <Link href="/history" className="text-blue-600 text-lg">
-          ← Back to History
+    <div className="bw-page">
+      <div className="no-print mb-6 flex flex-wrap items-center gap-2">
+        <Link href="/history" className="bw-btn bw-btn-ghost mr-auto">
+          <Icon name="arrow-left" size={17} /> Back to History
         </Link>
-
-        <button
-          onClick={downloadPDF}
-          className="bg-black text-white px-5 py-3 rounded-xl"
-        >
-          Download PDF
-        </button>
-
-        <button
-          onClick={printInvoice}
-          className="bg-gray-700 text-white px-5 py-3 rounded-xl"
-        >
-          Print
-        </button>
-
+        <button onClick={downloadPDF} className="bw-btn bw-btn-primary"><Icon name="download" size={18} /> Download PDF</button>
+        <button onClick={printInvoice} className="bw-btn bw-btn-secondary"><Icon name="print" size={18} /> Print</button>
         {!editMode ? (
-          <button
-            onClick={startEdit}
-            className="bg-orange-600 text-white px-5 py-3 rounded-xl"
-          >
-            Admin Edit
-          </button>
+          <button onClick={startEdit} className="bw-btn bw-btn-secondary"><Icon name="edit" size={18} /> Admin Edit</button>
         ) : (
-          <button
-            onClick={saveChanges}
-            disabled={saving}
-            className="bg-green-600 text-white px-5 py-3 rounded-xl disabled:bg-gray-400"
-          >
-            {saving ? "Saving..." : "Save Changes"}
-          </button>
+          <button onClick={saveChanges} disabled={saving} className="bw-btn bw-btn-primary"><Icon name="save" size={18} /> {saving ? "Saving..." : "Save Changes"}</button>
         )}
       </div>
 
-      <div className="bg-white text-slate-900 rounded-2xl shadow-lg p-8 max-w-5xl mx-auto">
-        <div className="border-b pb-6 mb-6">
-          <h1 className="text-4xl font-bold">BOTTLE WORLD</h1>
-          <p className="text-gray-600 mt-2">Receiving Report</p>
+      <div className="bw-panel p-4 sm:p-7">
+        <div className="mb-6 flex items-center justify-between gap-4 border-b border-slate-200 pb-6">
+          <div>
+            <p className="bw-eyebrow mb-2">Receiving Report</p>
+            <h1 className="bw-heading">BOTTLE WORLD</h1>
+          </div>
+          <span className="bw-icon-tile"><Icon name="file" size={24} /></span>
         </div>
-
-        <div className="grid grid-cols-2 gap-6 mb-8">
+        <div className="mb-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <p className="text-gray-600">
-              {session.is_custom_truck ? "Customer" : "Truck"}
-            </p>
-            <p className="text-2xl font-bold">
-              {session.is_custom_truck
-                ? session.customer_name || "N/A"
-                : `Truck #${session.truck_id}`}
-            </p>
+            <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">{session.is_custom_truck ? "Customer" : "Truck"}</p>
+            <p className="break-words text-lg font-semibold text-emerald-950">{session.is_custom_truck ? session.customer_name || "N/A" : `Truck #${session.truck_id}`}</p>
           </div>
-
           <div>
-            <p className="text-gray-600">Date</p>
-            <p className="text-2xl font-bold">
-              {new Date(session.created_at).toLocaleDateString()}
-            </p>
+            <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">Date</p>
+            <p className="text-lg font-semibold tabular-nums text-emerald-950">{new Date(session.created_at).toLocaleDateString()}</p>
           </div>
-
           <div>
-            <p className="text-gray-600">Arrival Time</p>
-            <p className="text-2xl font-bold">{session.arrival_time}</p>
+            <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">Arrival Time</p>
+            <p className="text-lg font-semibold tabular-nums text-emerald-950">{session.arrival_time}</p>
           </div>
-
           <div>
-            <p className="text-gray-600">Manager</p>
-            <p className="text-2xl font-bold">{session.manager_name}</p>
+            <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">Manager</p>
+            <p className="break-words text-lg font-semibold text-emerald-950">{session.manager_name}</p>
           </div>
-
-          <div className="col-span-2">
-            <p className="text-gray-600">Notes</p>
-
+          <div className="sm:col-span-2 lg:col-span-4">
+            <label htmlFor={editMode ? "report-notes" : undefined} className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-500"><Icon name="clipboard" size={15} /> Notes</label>
             {editMode ? (
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                rows={4}
-                className="w-full border p-4 rounded-xl mt-2"
-              />
+              <textarea id="report-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} className="bw-input" />
             ) : (
-              <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mt-2 whitespace-pre-wrap break-words">
-                {notes || "No notes"}
-              </div>
+              <div className="whitespace-pre-wrap break-words rounded-xl border border-emerald-100 bg-emerald-50/60 p-4 text-sm leading-relaxed text-slate-600">{notes || "No notes"}</div>
             )}
           </div>
         </div>
 
-        <h2 className="text-2xl font-bold mb-4">Item Details</h2>
-
-        <div className="border rounded-xl overflow-hidden mb-8">
-          <table className="w-full">
-            <thead className="bg-gray-100">
+        <h2 className="mb-4 text-lg font-semibold text-emerald-950">Item Details</h2>
+        <div className="mb-7 overflow-x-auto rounded-xl border border-slate-200">
+          <table className="bw-table w-full">
+            <thead className="bg-slate-50">
               <tr>
-                <th className="text-left p-4">#</th>
-                <th className="text-left p-4">Type</th>
-                <th className="text-right p-4">Count</th>
+                <th className="p-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">#</th>
+                <th className="p-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Type</th>
+                <th className="p-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Count</th>
               </tr>
             </thead>
-
             <tbody>
               {bags.map((bag, index) => {
                 const item = getItemTypeAndCount(bag);
-
                 return (
-                  <tr key={bag.id} className="border-t">
-                    <td className="p-4 font-bold">#{bag.bag_number}</td>
-
+                  <tr key={bag.id} className="border-t border-slate-100">
+                    <td className="p-4 text-sm font-medium tabular-nums text-slate-500">#{bag.bag_number}</td>
                     <td className="p-4">
                       {editMode ? (
-                        <select
-                          value={getBagType(bag)}
-                          onChange={(e) =>
-                            updateBagType(index, e.target.value as CountType)
-                          }
-                          className="border p-3 rounded-xl font-bold"
-                        >
-                          <option value="bottle">Bottle ♻️</option>
-                          <option value="glass">Glass 🍾</option>
-                          <option value="garbich">GARBAGE 🗑️</option>
-                          <option value="straight">STRAIGHT ✅</option>
-                          <option value="case">Case 📦</option>
+                        <select value={getBagType(bag)} aria-label={`Material type for row ${bag.bag_number}`} onChange={(e) => updateBagType(index, e.target.value as CountType)} className="bw-input min-w-32 font-medium">
+                          <option value="bottle">Bottle</option>
+                          <option value="glass">Glass</option>
+                          <option value="garbich">GARBAGE</option>
+                          <option value="straight">STRAIGHT</option>
+                          <option value="case">Case</option>
                         </select>
                       ) : (
-                        item.type
+                        <span className="inline-flex items-center gap-2 text-sm font-medium text-slate-700"><Icon name={countIcons[getBagType(bag)]} size={17} className="text-emerald-600" />{item.type}</span>
                       )}
                     </td>
-
-                    <td className="p-4 text-right font-bold">
+                    <td className="p-4 text-right font-semibold tabular-nums text-emerald-950">
                       {editMode ? (
-                        <input
-                          type="number"
-                          value={getBagCount(bag)}
-                          onChange={(e) =>
-                            updateBagCount(index, e.target.value)
-                          }
-                          className="border p-3 rounded-xl text-right w-32 font-bold"
-                        />
-                      ) : (
-                        item.count
-                      )}
+                        <input type="number" value={getBagCount(bag)} aria-label={`Count for row ${bag.bag_number}`} onChange={(e) => updateBagCount(index, e.target.value)} className="bw-input max-w-28 text-right font-semibold" />
+                      ) : item.count}
                     </td>
                   </tr>
                 );
@@ -456,55 +397,35 @@ export default function ReportPage() {
           </table>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-6 gap-4 border-t pt-6">
-          <div className="bg-gray-50 p-6 rounded-xl">
-            <p className="text-gray-600">Total Rows</p>
-            <p className="text-4xl font-bold">
-              {editMode ? totalRows : session.total_bags || 0}
-            </p>
+        <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-6 sm:grid-cols-3 xl:grid-cols-6">
+          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+            <p className="text-xs font-medium text-slate-500">Total Rows</p>
+            <p className="mt-2 break-words text-2xl font-semibold tabular-nums text-emerald-950">{editMode ? totalRows : session.total_bags || 0}</p>
           </div>
-
-          <div className="bg-blue-50 p-6 rounded-xl">
-            <p className="text-blue-700">Total Bottles</p>
-            <p className="text-4xl font-bold">
-              {editMode ? totalBottles : session.total_bottles || 0}
-            </p>
+          <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+            <p className="text-xs font-medium text-emerald-800">Total Bottles</p>
+            <p className="mt-2 break-words text-2xl font-semibold tabular-nums text-emerald-950">{editMode ? totalBottles : session.total_bottles || 0}</p>
           </div>
-
-          <div className="bg-amber-50 p-6 rounded-xl">
-            <p className="text-amber-700">Total Glass</p>
-            <p className="text-4xl font-bold">
-              {editMode ? totalGlass : session.total_glass || 0}
-            </p>
+          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+            <p className="text-xs font-medium text-slate-500">Total Glass</p>
+            <p className="mt-2 break-words text-2xl font-semibold tabular-nums text-emerald-950">{editMode ? totalGlass : session.total_glass || 0}</p>
           </div>
-
-          <div className="bg-red-50 p-6 rounded-xl">
-            <p className="text-red-700">Total GARBAGE</p>
-            <p className="text-4xl font-bold">
-              {editMode ? totalGarbich : session.total_trash || 0}
-            </p>
+          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+            <p className="text-xs font-medium text-slate-500">Total GARBAGE</p>
+            <p className="mt-2 break-words text-2xl font-semibold tabular-nums text-emerald-950">{editMode ? totalGarbich : session.total_trash || 0}</p>
           </div>
-
-          <div className="bg-green-50 p-6 rounded-xl">
-            <p className="text-green-700">Total STRAIGHT</p>
-            <p className="text-4xl font-bold">
-              {editMode ? totalStraight : session.total_straight || 0}
-            </p>
+          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+            <p className="text-xs font-medium text-slate-500">Total STRAIGHT</p>
+            <p className="mt-2 break-words text-2xl font-semibold tabular-nums text-emerald-950">{editMode ? totalStraight : session.total_straight || 0}</p>
           </div>
-
-          <div className="bg-purple-50 p-6 rounded-xl">
-            <p className="text-purple-700">Total Case</p>
-            <p className="text-4xl font-bold">
-              {editMode ? totalCase : session.total_case || 0}
-            </p>
+          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+            <p className="text-xs font-medium text-slate-500">Total Case</p>
+            <p className="mt-2 break-words text-2xl font-semibold tabular-nums text-emerald-950">{editMode ? totalCase : session.total_case || 0}</p>
           </div>
         </div>
-
-        <div className="mt-10 border-t pt-6">
-          <p className="text-gray-600">Manager Signature:</p>
-          <div className="h-16 border-b mt-4 font-bold text-2xl flex items-end pb-2">
-            {session.manager_name}
-          </div>
+        <div className="mt-8 border-t border-slate-100 pt-6">
+          <p className="text-xs font-medium uppercase tracking-wider text-slate-500">Manager Signature</p>
+          <div className="mt-3 flex h-14 items-end border-b border-slate-300 pb-2 text-xl font-semibold text-emerald-950">{session.manager_name}</div>
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Icon from "@/app/components/Icon";
 
 type Worker = {
   id: string;
@@ -88,60 +89,51 @@ export default function AdminWorkersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 text-slate-900 p-8">
-      <div className="max-w-4xl mx-auto">
-        <Link href="/admin/dashboard" className="text-blue-600 text-lg">
-          ← Back to Admin
-        </Link>
+    <div className="bw-page">
+      <Link href="/admin/dashboard" className="bw-btn bw-btn-ghost mb-6">
+        <Icon name="arrow-left" size={18} /> Back to Admin
+      </Link>
+      <div className="mb-7">
+        <p className="bw-eyebrow mb-2">Team management</p>
+        <h1 className="bw-heading">Manage Workers</h1>
+        <p className="bw-subtitle mt-2">Manage your team and who appears on the staff schedule.</p>
+      </div>
 
-        <div className="bg-white text-slate-900 rounded-3xl shadow-xl p-8 mt-6">
-          <h1 className="text-4xl font-black mb-6">Manage Workers</h1>
+      <div className="bw-panel mb-6 p-5 sm:p-6">
+        <label htmlFor="worker-name" className="mb-3 block text-sm font-semibold text-slate-700">Add a team member</label>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <input
+            id="worker-name"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="Worker name"
+            className="bw-input min-w-0 flex-1"
+          />
+          <button onClick={addWorker} className="bw-btn bw-btn-primary">
+            <Icon name="plus" size={18} /> Add Worker
+          </button>
+        </div>
+      </div>
 
-          <div className="flex gap-3 mb-8">
-            <input
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              placeholder="Worker name"
-              className="flex-1 border p-4 rounded-xl text-xl"
-            />
-
-            <button
-              onClick={addWorker}
-              className="bg-green-600 text-white px-6 py-4 rounded-xl text-xl font-bold"
-            >
-              + Add Worker
+      <div className="space-y-3">
+        {workers.map((worker) => (
+          <div key={worker.id} className="bw-panel flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-4">
+              <div className="bw-icon-tile shrink-0"><Icon name="users" size={22} /></div>
+              <div className="min-w-0">
+                <p className="break-words text-lg font-semibold text-slate-900">{worker.name}</p>
+                <p className={worker.active ? "mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700" : "mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-red-700"}>
+                  <Icon name={worker.active ? "check" : "minus"} size={14} />
+                  {worker.active ? "Active" : "Inactive"}
+                </p>
+              </div>
+            </div>
+            <button onClick={() => toggleWorker(worker)} className={worker.active ? "bw-btn bw-btn-danger shrink-0" : "bw-btn bw-btn-primary shrink-0"}>
+              <Icon name={worker.active ? "minus" : "check"} size={17} />
+              {worker.active ? "Remove from Schedule" : "Activate"}
             </button>
           </div>
-
-          <div className="space-y-4">
-            {workers.map((worker) => (
-              <div
-                key={worker.id}
-                className="border rounded-2xl p-5 flex justify-between items-center"
-              >
-                <div>
-                  <p className="text-2xl font-bold">{worker.name}</p>
-                  <p
-                    className={`font-bold ${
-                      worker.active ? "text-green-600" : "text-red-600"
-                    }`}
-                  >
-                    {worker.active ? "Active" : "Inactive"}
-                  </p>
-                </div>
-
-                <button
-                  onClick={() => toggleWorker(worker)}
-                  className={`px-5 py-3 rounded-xl text-white font-bold ${
-                    worker.active ? "bg-red-600" : "bg-green-600"
-                  }`}
-                >
-                  {worker.active ? "Remove from Schedule" : "Activate"}
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );

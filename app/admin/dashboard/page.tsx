@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Icon from "@/app/components/Icon";
 import { useRouter } from "next/navigation";
 
 export default function AdminDashboardPage() {
@@ -14,53 +15,49 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8 text-slate-900">
-      <div className="bg-white text-slate-900 rounded-3xl shadow-lg p-8 max-w-5xl mx-auto">
-        <h1 className="text-4xl font-bold mb-6">🛠 Admin Panel</h1>
-
-        <button
-          onClick={logout}
-          className="bg-red-600 text-white px-6 py-3 rounded-xl mb-8"
-        >
-          Logout
-        </button>
-
-        <div className="space-y-4">
-          <Link
-            href="/admin/trucks"
-            className="block bg-blue-600 text-white p-5 rounded-xl text-xl font-bold"
-          >
-            🚚 Manage Trucks
-          </Link>
-
-          <Link
-            href="/admin/workers"
-            className="block bg-green-600 text-white p-5 rounded-xl text-xl font-bold"
-          >
-            👷 Manage Workers
-          </Link>
-
-          <Link
-            href="/staff-schedule"
-            className="block bg-orange-600 text-white p-5 rounded-xl text-xl font-bold"
-          >
-            📅 Open Staff Schedule
-          </Link>
-
-          <Link
-            href="/admin/workers-total"
-            className="block bg-slate-900 text-white p-5 rounded-xl text-xl font-bold"
-          >
-            📈 Workers Total Schedule
-          </Link>
-
-          <Link
-            href="/admin/analytics"
-            className="block bg-purple-600 text-white p-5 rounded-xl text-xl font-bold"
-          >
-            📊 Analytics
-          </Link>
+    <div className="bw-page">
+      <div className="bw-section-header mb-8">
+        <div>
+          <p className="bw-eyebrow mb-2">Workspace management</p>
+          <h1 className="bw-heading">Admin Panel</h1>
+          <p className="bw-subtitle mt-2">Your trucks, team and business activity in one place.</p>
         </div>
+        <button onClick={logout} className="bw-btn bw-btn-secondary">
+          <Icon name="logout" size={18} /> Logout
+        </button>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <Link href="/admin/trucks" className="bw-panel group flex flex-col p-6 transition hover:border-emerald-300 hover:shadow-md">
+          <div className="bw-icon-tile mb-6"><Icon name="truck" size={24} /></div>
+          <h2 className="text-lg font-semibold text-slate-900">Manage Trucks</h2>
+          <p className="bw-subtitle mt-2 mb-7">Update your fleet and truck documentation.</p>
+          <span className="mt-auto flex items-center gap-2 text-sm font-semibold text-emerald-800">View trucks <Icon name="arrow-right" size={17} /></span>
+        </Link>
+        <Link href="/admin/workers" className="bw-panel group flex flex-col p-6 transition hover:border-emerald-300 hover:shadow-md">
+          <div className="bw-icon-tile mb-6"><Icon name="users" size={24} /></div>
+          <h2 className="text-lg font-semibold text-slate-900">Manage Workers</h2>
+          <p className="bw-subtitle mt-2 mb-7">Add workers and manage schedule availability.</p>
+          <span className="mt-auto flex items-center gap-2 text-sm font-semibold text-emerald-800">View team <Icon name="arrow-right" size={17} /></span>
+        </Link>
+        <Link href="/staff-schedule" className="bw-panel group flex flex-col p-6 transition hover:border-emerald-300 hover:shadow-md">
+          <div className="bw-icon-tile mb-6"><Icon name="calendar" size={24} /></div>
+          <h2 className="text-lg font-semibold text-slate-900">Open Staff Schedule</h2>
+          <p className="bw-subtitle mt-2 mb-7">Record daily bag counts for each worker.</p>
+          <span className="mt-auto flex items-center gap-2 text-sm font-semibold text-emerald-800">Open schedule <Icon name="arrow-right" size={17} /></span>
+        </Link>
+        <Link href="/admin/workers-total" className="bw-panel group flex flex-col p-6 transition hover:border-emerald-300 hover:shadow-md">
+          <div className="bw-icon-tile mb-6"><Icon name="clipboard" size={24} /></div>
+          <h2 className="text-lg font-semibold text-slate-900">Workers Total Schedule</h2>
+          <p className="bw-subtitle mt-2 mb-7">Review weekly totals across the whole team.</p>
+          <span className="mt-auto flex items-center gap-2 text-sm font-semibold text-emerald-800">View weekly totals <Icon name="arrow-right" size={17} /></span>
+        </Link>
+        <Link href="/admin/analytics" className="bw-panel group flex flex-col p-6 transition hover:border-emerald-300 hover:shadow-md">
+          <div className="bw-icon-tile mb-6"><Icon name="chart" size={24} /></div>
+          <h2 className="text-lg font-semibold text-slate-900">Analytics</h2>
+          <p className="bw-subtitle mt-2 mb-7">Explore receiving activity and truck performance.</p>
+          <span className="mt-auto flex items-center gap-2 text-sm font-semibold text-emerald-800">View analytics <Icon name="arrow-right" size={17} /></span>
+        </Link>
       </div>
     </div>
   );

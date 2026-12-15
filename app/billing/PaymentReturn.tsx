@@ -32,7 +32,7 @@ export default function PaymentReturn() {
   }, [router]);
 
   return (
-    <div style={{ background: "#eff6ff", padding: "16px", borderRadius: "10px", marginBottom: "18px" }}>
+    <div role="status" className="bw-callout mb-6">
       <p style={{ fontWeight: 700 }}>
         {active ? "Subscription active! Opening dashboard..." : "Stripe is confirming your subscription."}
       </p>

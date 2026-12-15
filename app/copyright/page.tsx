@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Icon from "../components/Icon";
 
 export const metadata: Metadata = {
   title: "Copyright & Intellectual Property Policy | Bottle World",
@@ -24,19 +25,19 @@ const remedies = [
 export default function CopyrightPolicyPage() {
   return (
     <main
-      className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50 px-4 py-10 text-slate-900 sm:px-6 sm:py-16"
+      className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-green-50 px-4 py-10 text-slate-900 sm:px-6 sm:py-16"
       style={{ colorScheme: "light" }}
     >
-      <article className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-6 shadow-lg sm:p-10">
-        <Link href="/" className="inline-flex rounded-lg px-1 py-2 text-sm font-semibold text-blue-700 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-blue-600">
-          ← Back to Bottle World
+      <article className="bw-panel mx-auto max-w-3xl p-6 sm:p-10">
+        <Link href="/" className="inline-flex rounded-lg px-1 py-2 text-sm font-semibold text-emerald-700 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-emerald-600">
+          <Icon name="arrow-left" size={16} className="mr-2" />Back to Bottle World
         </Link>
 
         <header className="mt-5 border-b border-slate-200 pb-7">
-          <p className="mb-3 text-xs font-bold uppercase tracking-widest text-blue-700">
+          <p className="mb-3 text-xs font-bold uppercase tracking-widest text-emerald-700">
             Legal information
           </p>
-          <h1 className="text-3xl font-black leading-tight text-slate-900 sm:text-4xl">
+          <h1 className="text-3xl font-semibold leading-tight tracking-tight text-emerald-950 sm:text-4xl">
             Bottle World — Copyright &amp; Intellectual Property Policy
           </h1>
           <p className="mt-4 text-sm font-semibold text-slate-600">
@@ -46,13 +47,13 @@ export default function CopyrightPolicyPage() {
 
         <section
           aria-labelledby="registered-copyright-notice"
-          className="relative mt-8 overflow-hidden rounded-3xl border-2 border-blue-900 bg-[#FFFDF7] p-6 shadow-[0_10px_30px_rgba(15,23,42,0.09)] sm:p-8"
+          className="relative mt-8 overflow-hidden rounded-3xl border-2 border-emerald-900 bg-[#f5faf6] p-6 shadow-[0_10px_30px_rgba(15,23,42,0.09)] sm:p-8"
         >
-          <div aria-hidden="true" className="absolute right-0 top-0 h-32 w-32 rounded-bl-full bg-blue-900/[0.035]" />
+          <div aria-hidden="true" className="absolute right-0 top-0 h-32 w-32 rounded-bl-full bg-emerald-900/[0.035]" />
           <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start">
             <div
               aria-hidden="true"
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-blue-200 bg-blue-50 text-blue-900"
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-900"
             >
               <svg
                 width="38"
@@ -70,7 +71,7 @@ export default function CopyrightPolicyPage() {
               </svg>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="mb-3 inline-flex rounded-full bg-blue-900 px-4 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-white">
+              <p className="mb-3 inline-flex rounded-full bg-emerald-900 px-4 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-white">
                 Legal Notice
               </p>
               <h2
@@ -79,7 +80,7 @@ export default function CopyrightPolicyPage() {
               >
                 REGISTERED COPYRIGHT NOTICE
               </h2>
-              <p className="mt-2 font-bold text-blue-900">
+              <p className="mt-2 font-bold text-emerald-900">
                 Protected under United States Copyright Law
               </p>
               <p className="mt-5 leading-7 text-slate-700">
@@ -91,9 +92,9 @@ export default function CopyrightPolicyPage() {
               </p>
             </div>
           </div>
-          <div className="relative mt-7 grid gap-x-8 gap-y-4 rounded-2xl border border-amber-200 bg-white/90 p-5 sm:grid-cols-2">
+          <div className="relative mt-7 grid gap-x-8 gap-y-4 rounded-2xl border border-emerald-200 bg-white/90 p-5 sm:grid-cols-2">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-amber-800">
+              <p className="text-xs font-bold uppercase tracking-wide text-emerald-800">
                 Copyright Registration
               </p>
               <p className="mt-1 text-xl font-black tracking-wide text-slate-950">
@@ -110,13 +111,13 @@ export default function CopyrightPolicyPage() {
               <p className="mt-1 font-bold text-slate-900">Sherali Islomov</p>
               <a
                 href="mailto:info@bottleworld.lol"
-                className="mt-1 inline-block break-all text-sm font-semibold text-blue-800 underline underline-offset-2 hover:text-blue-950"
+                className="mt-1 inline-block break-all text-sm font-semibold text-emerald-800 underline underline-offset-2 hover:text-emerald-950"
               >
                 info@bottleworld.lol
               </a>
             </div>
           </div>
-          <p className="relative mt-5 border-t border-blue-900/15 pt-4 text-xs leading-5 text-slate-600">
+          <p className="relative mt-5 border-t border-emerald-900/15 pt-4 text-xs leading-5 text-slate-600">
             This is a copyright owner’s legal notice, not a U.S. government-issued notice
             or a claim of government endorsement. Nothing in this notice limits rights,
             exceptions, or defenses provided by applicable law.
@@ -223,7 +224,7 @@ export default function CopyrightPolicyPage() {
               <strong className="text-slate-900">Email:</strong>{" "}
               <a
                 href="mailto:info@bottleworld.lol"
-                className="break-all font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900"
+                className="break-all font-semibold text-emerald-700 underline underline-offset-2 hover:text-emerald-900"
               >
                 info@bottleworld.lol
               </a>
