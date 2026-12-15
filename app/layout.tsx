@@ -5,7 +5,6 @@ import "./globals.css";
 import SubscriptionAccessWatch from "./SubscriptionAccessWatch";
 import DevicePresenceTracker from "./DevicePresenceTracker";
 import AppShell from "./components/AppShell";
-import LocationPermission from "./components/ReceivingLocation";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -53,7 +52,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <SubscriptionAccessWatch />
         <DevicePresenceTracker />
-        <AppShell><LocationPermission />{children}</AppShell>
+        <AppShell>{children}</AppShell>
         <footer
           className="bw-footer no-print"
           style={{ colorScheme: "light" }}

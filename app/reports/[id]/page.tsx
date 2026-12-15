@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import Icon from "@/app/components/Icon";
-import { locationLabel } from "@/lib/receivingBranches";
+import { reportTitle } from "@/lib/receivingLocations";
 import jsPDF from "jspdf";
 import { supabase } from "@/lib/supabase";
 
@@ -209,21 +209,16 @@ export default function ReportPage() {
 
     pdf.setFontSize(12);
 
-    pdf.text(
-      session.is_custom_truck
-        ? `Customer: ${session.customer_name || "N/A"}`
-        : `Truck: #${session.truck_id}`,
-      20,
-      45
-    );
-
-    pdf.text(`Manager: ${session.manager_name}`, 20, 55);
-    pdf.text(`Arrival Time: ${session.arrival_time}`, 20, 65);
-    pdf.text(`Date: ${new Date(session.created_at).toLocaleString()}`, 20, 75);
-
-    const locationLines = pdf.splitTextToSize("Location: " + locationLabel(session.receiving_branch, session.receiving_branch_source), 170);
-    pdf.text(locationLines, 20, 85);
-    let y = 85 + locationLines.length * 7 + 5;
+    const titleLines = pdf.splitTextToSize(reportTitle(session),170);
+    pdf.text(titleLines,20,45);
+    let y = 45 + titleLines.length * 7 + 3;
+    pdf.text(`Manager: ${session.manager_name}`,20,y); y+=10;
+    pdf.text(`Arrival Time: ${session.arrival_time}`,20,y); y+=10;
+    pdf.text(`Date: ${new Date(session.created_at).toLocaleString()}`,20,y); y+=10;
+    if (session.location_address) {
+      const lines = pdf.splitTextToSize("Address: "+session.location_address,170);
+      pdf.text(lines,20,y); y+=lines.length*7+5;
+    }
 
     if (notes) {
       pdf.setFontSize(12);
@@ -268,7 +263,7 @@ export default function ReportPage() {
     pdf.text(`Total Case: ${editMode ? totalCase : session.total_case || 0}`, 20, y + 50);
 
     pdf.save(
-      session.is_custom_truck
+      session.location_id ? `location-${session.location_id}-report.pdf` : session.is_custom_truck
         ? `customer-${session.customer_name}-report.pdf`
         : `truck-${session.truck_id}-report.pdf`
     );
@@ -334,8 +329,8 @@ export default function ReportPage() {
         </div>
         <div className="mb-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">{session.is_custom_truck ? "Customer" : "Truck"}</p>
-            <p className="break-words text-lg font-semibold text-emerald-950">{session.is_custom_truck ? session.customer_name || "N/A" : `Truck #${session.truck_id}`}</p>
+            <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">{session.location_id ? "Location" : session.is_custom_truck ? "Customer" : "Truck"}</p>
+            <p className="break-words text-lg font-semibold text-emerald-950">{session.location_id ? session.location_name : session.is_custom_truck ? session.customer_name || "N/A" : `Truck #${session.truck_id}`}</p>
           </div>
           <div>
             <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">Date</p>
@@ -349,10 +344,10 @@ export default function ReportPage() {
             <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">Manager</p>
             <p className="break-words text-lg font-semibold text-emerald-950">{session.manager_name}</p>
           </div>
-          <div className="sm:col-span-2 lg:col-span-4">
-            <p className="mb-1.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-600"><Icon name="map-pin" size={16}/> Receiving Location</p>
-            <p className="text-base font-bold text-emerald-950">{locationLabel(session.receiving_branch, session.receiving_branch_source)}</p>
-          </div>
+          {session.location_address && <div className="sm:col-span-2 lg:col-span-4">
+            <p className="mb-1.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-600"><Icon name="map-pin" size={16}/> Address</p>
+            <p className="text-base font-bold text-blue-900">{session.location_address}</p>
+          </div>}
           <div className="sm:col-span-2 lg:col-span-4">
             <label htmlFor={editMode ? "report-notes" : undefined} className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-500"><Icon name="clipboard" size={15} /> Notes</label>
             {editMode ? (

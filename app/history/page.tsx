@@ -3,13 +3,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Icon from "@/app/components/Icon";
-import { locationLabel } from "@/lib/receivingBranches";
+import { reportTitle, type ReceivingLocation } from "@/lib/receivingLocations";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 
 export default function HistoryPage() {
   const router = useRouter();
   const [sessions, setSessions] = useState<any[]>([]);
+  const [locations,setLocations] = useState<ReceivingLocation[]>([]);
+  const [filter,setFilter] = useState('all');
+  const [showFilters,setShowFilters] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -21,6 +24,7 @@ export default function HistoryPage() {
     }
 
     loadHistory();
+    void supabase.from('receiving_locations').select('id,business_name,address,active').order('business_name').then(({data})=>setLocations(data || []));
   }, [router]);
 
   async function loadHistory() {
@@ -77,6 +81,10 @@ export default function HistoryPage() {
     }
   }
 
+  const options = new Map<string,{name:string,address:string}>();
+  locations.forEach(l=>options.set(l.id,{name:l.business_name,address:l.address}));
+  sessions.forEach(s=>{if(s.location_id&&!options.has(s.location_id))options.set(s.location_id,{name:s.location_name,address:s.location_address});});
+  const visibleSessions = sessions.filter(s=>filter==="all" || (filter==="trucks" ? !s.location_id : s.location_id===filter));
   return (
     <div className="bw-page">
       <Link href="/dashboard" className="bw-btn bw-btn-ghost mb-5">
@@ -91,27 +99,34 @@ export default function HistoryPage() {
         <span className="bw-icon-tile"><Icon name="history" size={24} /></span>
       </div>
 
-      {sessions.length === 0 ? (
+      <div className="bw-panel mb-5 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" className="bw-btn bw-btn-secondary" aria-expanded={showFilters} onClick={()=>setShowFilters(!showFilters)}><Icon name="map-pin" size={18}/> Filter by Location</button>
+          <span className="font-semibold text-slate-800">{filter==="all"?"All reports":filter==="trucks"?"Trucks / Custom":options.get(filter)?.name} · {visibleSessions.length} reports</span>
+        </div>
+        {showFilters&&<div className="mt-4 flex flex-wrap gap-2">
+          {[{id:"all",name:"All Reports",address:""},{id:"trucks",name:"Trucks / Custom",address:""},...Array.from(options,([id,v])=>({id,...v}))].map(o=><button key={o.id} type="button" aria-pressed={filter===o.id} onClick={()=>setFilter(o.id)} className={filter===o.id?"rounded-lg border-2 border-blue-900 bg-blue-900 px-4 py-3 text-left font-bold text-white":"rounded-lg border-2 border-slate-400 bg-white px-4 py-3 text-left font-semibold text-slate-900"}>{o.name}{o.address&&<span className="block text-xs font-medium">{o.address}</span>}</button>)}
+        </div>}
+      </div>
+      {visibleSessions.length === 0 ? (
         <div className="bw-panel py-14 text-center">
           <Icon name="file" size={32} className="mx-auto mb-4 text-emerald-600" />
-          <p className="font-semibold text-emerald-950">No history yet.</p>
+          <p className="font-semibold text-emerald-950">{filter === 'all' ? 'No history yet.' : 'No reports for this filter.'}</p>
         </div>
       ) : (
         <div className="space-y-5">
-          {sessions.map((session) => (
+          {visibleSessions.map((session) => (
             <article key={session.id} className="bw-panel p-4 sm:p-6">
               <div className="flex flex-col justify-between gap-4 md:flex-row">
                 <div className="flex min-w-0 items-start gap-3">
-                  <span className="bw-icon-tile shrink-0"><Icon name={session.is_custom_truck ? "users" : "truck"} size={22} /></span>
+                  <span className="bw-icon-tile shrink-0"><Icon name={session.location_id ? "map-pin" : session.is_custom_truck ? "users" : "truck"} size={22} /></span>
                   <div className="min-w-0">
                     <h2 className="break-words text-lg font-semibold text-emerald-950">
-                      {session.is_custom_truck
-                        ? `Customer: ${session.customer_name || "N/A"}`
-                        : `Truck #${session.truck_id}`}
+                      {reportTitle(session)}
                     </h2>
                     <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
                       <span className="inline-flex items-center gap-1.5"><Icon name="users" size={15} /> Manager: <span className="font-medium text-slate-700">{session.manager_name}</span></span>
-                      <span className="inline-flex items-center gap-1.5"><Icon name="map-pin" size={15} /> Location: <span className="font-semibold text-emerald-950">{locationLabel(session.receiving_branch, session.receiving_branch_source)}</span></span>
+                      {session.location_address && <span className="inline-flex items-center gap-1.5"><Icon name="map-pin" size={15}/> <span className="font-semibold text-blue-900">{session.location_address}</span></span>}
                       <span className="inline-flex items-center gap-1.5"><Icon name="clock" size={15} /> Arrival: <span className="font-medium text-slate-700">{session.arrival_time}</span></span>
                     </div>
                   </div>

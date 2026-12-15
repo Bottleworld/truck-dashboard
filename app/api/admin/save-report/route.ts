@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
-import { isBranchId } from "@/lib/receivingBranches";
+import { isLocationId } from "@/lib/receivingLocations";
 
 type BagItem = {
   type: "bottle" | "glass" | "garbich" | "straight" | "case" | "";
@@ -17,16 +17,20 @@ export async function POST(req: Request) {
       customerName,
       isCustomTruck,
       notes,
-      receivingLocation,
+      locationId,
     } = await req.json();
 
-    // Older clients may omit location; never assign an invented branch.
-    if (receivingLocation != null && (!isBranchId(receivingLocation.branch) || !["automatic", "manual"].includes(receivingLocation.source))) {
-      return NextResponse.json({error:"Invalid receiving location"},{status:400});
+    if ((!truckId && !locationId) || !arrivalTime || !managerName || !Array.isArray(bags)) {
+      return NextResponse.json({ error: "Missing data" }, { status: 400 });
     }
 
-    if (!truckId || !arrivalTime || !managerName || !Array.isArray(bags)) {
-      return NextResponse.json({ error: "Missing data" }, { status: 400 });
+    let location: {id:string;business_name:string;address:string} | null = null;
+    if (locationId != null) {
+      if (!isLocationId(locationId) || truckId || isCustomTruck) return NextResponse.json({error:"Invalid location report"},{status:400});
+      const {data,error} = await supabaseAdmin.from("receiving_locations").select("id,business_name,address").eq("id",locationId).eq("active",true).maybeSingle();
+      if (error) return NextResponse.json({error:"Location lookup failed"},{status:503});
+      if (!data) return NextResponse.json({error:"Location not found or archived"},{status:404});
+      location = data;
     }
 
     const validBags: BagItem[] = bags.filter(
@@ -75,7 +79,10 @@ export async function POST(req: Request) {
       .from("truck_sessions")
       .insert([
         {
-          truck_id: String(truckId),
+          truck_id: location ? null : String(truckId),
+          location_id: location?.id ?? null,
+          location_name: location?.business_name ?? null,
+          location_address: location?.address ?? null,
           arrival_time: arrivalTime,
           manager_name: managerName,
           total_bags: validBags.length,
@@ -85,8 +92,6 @@ export async function POST(req: Request) {
           total_straight: totalStraight,
           total_case: totalCase,
           notes: notes || null,
-          receiving_branch: receivingLocation?.branch ?? null,
-          receiving_branch_source: receivingLocation?.source ?? null,
           customer_name: customerName
             ? String(customerName).trim().toUpperCase()
             : null,

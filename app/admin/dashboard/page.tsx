@@ -39,6 +39,12 @@ export default function AdminDashboardPage() {
           <p className="bw-subtitle mt-2 mb-7">Update your fleet and truck documentation.</p>
           <span className="mt-auto flex items-center gap-2 text-sm font-semibold text-emerald-800">View trucks <Icon name="arrow-right" size={17} /></span>
         </Link>
+        <Link href="/admin/locations" className="bw-panel group flex flex-col p-6 transition hover:border-blue-500 hover:shadow-md">
+          <div className="bw-icon-tile mb-6"><Icon name="map-pin" size={24}/></div>
+          <h2 className="text-lg font-semibold text-slate-900">Manage Locations</h2>
+          <p className="bw-subtitle mt-2 mb-7">Add Location, edit business names and addresses.</p>
+          <span className="mt-auto flex items-center gap-2 text-sm font-semibold text-blue-900">Add / Manage Locations <Icon name="arrow-right" size={17}/></span>
+        </Link>
         <Link href="/admin/workers" className="bw-panel group flex flex-col p-6 transition hover:border-emerald-300 hover:shadow-md">
           <div className="bw-icon-tile mb-6"><Icon name="users" size={24} /></div>
           <h2 className="text-lg font-semibold text-slate-900">Manage Workers</h2>
