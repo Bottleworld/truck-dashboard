@@ -16,7 +16,9 @@ import {
 
 type Session = {
   id: string;
-  truck_id: string;
+  truck_id: string | null;
+  location_id?: string | null;
+  location_name?: string | null;
   manager_name: string;
   total_bags: number;
   total_bottles: number;
@@ -83,6 +85,7 @@ export default function AdminAnalyticsPage() {
   }
 
   function getTruckName(session: Session) {
+    if (session.location_id) return session.location_name || "Location";
     return session.truck_id === "CUSTOM"
       ? "Truck CUSTOM"
       : `Truck ${session.truck_id}`;
@@ -117,9 +120,9 @@ export default function AdminAnalyticsPage() {
   }
 
   const topTrucks = Object.values(
-    sessions.reduce((acc: any, session) => {
-      if (!acc[session.truck_id]) {
-        acc[session.truck_id] = {
+    sessions.filter(s=>!s.location_id && s.truck_id !== null).reduce((acc: any, session) => {
+      if (!acc[session.truck_id!]) {
+        acc[session.truck_id!] = {
           truck_id: session.truck_id,
           trips: 0,
           bags: 0,
@@ -132,20 +135,20 @@ export default function AdminAnalyticsPage() {
         };
       }
 
-      acc[session.truck_id].trips += 1;
-      acc[session.truck_id].bags += session.total_bags || 0;
-      acc[session.truck_id].bottles += session.total_bottles || 0;
-      acc[session.truck_id].glass += session.total_glass || 0;
-      acc[session.truck_id].garbage += session.total_trash || 0;
-      acc[session.truck_id].straight += session.total_straight || 0;
-      acc[session.truck_id].case += session.total_case || 0;
+      acc[session.truck_id!].trips += 1;
+      acc[session.truck_id!].bags += session.total_bags || 0;
+      acc[session.truck_id!].bottles += session.total_bottles || 0;
+      acc[session.truck_id!].glass += session.total_glass || 0;
+      acc[session.truck_id!].garbage += session.total_trash || 0;
+      acc[session.truck_id!].straight += session.total_straight || 0;
+      acc[session.truck_id!].case += session.total_case || 0;
 
-      acc[session.truck_id].total =
-        acc[session.truck_id].bottles +
-        acc[session.truck_id].glass +
-        acc[session.truck_id].garbage +
-        acc[session.truck_id].straight +
-        acc[session.truck_id].case;
+      acc[session.truck_id!].total =
+        acc[session.truck_id!].bottles +
+        acc[session.truck_id!].glass +
+        acc[session.truck_id!].garbage +
+        acc[session.truck_id!].straight +
+        acc[session.truck_id!].case;
 
       return acc;
     }, {})

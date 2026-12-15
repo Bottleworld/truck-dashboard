@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
  * The subscription proxy checks /api/data before this handler runs.
  * Never forward browser-supplied authorization or API keys to Supabase.
  */
-const TABLES = new Set(["trucks", "truck_sessions", "bag_counts", "customers"]);
+const TABLES = new Set(["trucks", "truck_sessions", "bag_counts", "customers", "receiving_locations"]);
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

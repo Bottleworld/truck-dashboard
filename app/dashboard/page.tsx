@@ -5,6 +5,7 @@ import Link from "next/link";
 import Icon from "@/app/components/Icon";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import type { ReceivingLocation } from "@/lib/receivingLocations";
 
 type Truck = {
   id: string;
@@ -22,6 +23,8 @@ export default function DashboardPage() {
 
   const [managerName, setManagerName] = useState("");
   const [trucks, setTrucks] = useState<Truck[]>([]);
+  const [locations, setLocations] = useState<ReceivingLocation[]>([]);
+  const [locationError, setLocationError] = useState(false);
   const [stats, setStats] = useState({ trucks: 0, bags: 0, bottles: 0 });
   const [subscriptionDays, setSubscriptionDays] = useState<number | null>(null);
   const [subscriptionStatusError, setSubscriptionStatusError] = useState(false);
@@ -81,6 +84,7 @@ export default function DashboardPage() {
   async function fetchAll() {
     fetchStats();
     fetchTrucks();
+    void fetchLocations();
   }
 
   async function fetchStats() {
@@ -110,6 +114,12 @@ export default function DashboardPage() {
       .order("truck_number", { ascending: true });
 
     setTrucks(data || []);
+  }
+
+  async function fetchLocations() {
+    const {data,error} = await supabase.from("receiving_locations").select("id,business_name,address,active").eq("active",true).order("created_at",{ascending:true});
+    setLocationError(Boolean(error));
+    if (!error) setLocations(data || []);
   }
 
   async function logout() {
@@ -248,8 +258,8 @@ export default function DashboardPage() {
       <section className="bw-panel p-4 sm:p-6" aria-labelledby="trucks-heading">
         <div className="bw-section-header mb-6">
           <div>
-            <h2 id="trucks-heading" className="text-xl font-bold tracking-tight text-emerald-950">Your trucks</h2>
-            <p className="bw-subtitle mt-1">Choose a truck to start a receiving report.</p>
+            <h2 id="trucks-heading" className="text-xl font-bold tracking-tight text-emerald-950">Trucks &amp; Locations</h2>
+            <p className="bw-subtitle mt-1">Choose a truck or location to start a receiving report.</p>
           </div>
           <span className="bw-badge"><Icon name="refresh" size={14} /> Auto refresh every 5s</span>
         </div>
@@ -298,7 +308,17 @@ export default function DashboardPage() {
               </Link>
             </div>
           </div>
+          {locations.map(location => (
+            <div key={location.id} className="flex rounded-2xl border-2 border-[#9bb4d0] bg-[#eaf1fa] p-3 shadow-sm">
+              <Link href={`/locations/${location.id}`} className="grid min-h-28 min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border-2 border-[#194b80] bg-[#194b80] p-3 text-white shadow-sm transition-colors hover:bg-[#12385f] xl:p-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/50 bg-white/10"><Icon name="map-pin" size={26}/></span>
+                <span className="min-w-0"><span className="block break-words text-base font-bold text-white sm:text-lg">{location.business_name}</span><span className="mt-1 block break-words text-sm font-medium text-white">{location.address}</span></span>
+                <span className="flex items-center gap-1 rounded-lg bg-white p-1.5 text-sm font-bold text-[#194b80] lg:px-3 lg:py-2"><span className="hidden lg:inline">Start</span><Icon name="arrow-right" size={19}/></span>
+              </Link>
+            </div>
+          ))}
         </div>
+        {locationError && <p role="alert" className="mt-4 font-semibold text-red-800">Locations could not be loaded. Retrying automatically.</p>}
         {trucks.length === 0 && (
           <div className="mt-5 rounded-xl border-2 border-dashed border-slate-400 p-8 text-center text-sm font-medium text-slate-700">
             <Icon name="truck" size={28} className="mx-auto mb-3 text-slate-700" />
