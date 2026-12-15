@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Icon from "@/app/components/Icon";
+import { locationLabel } from "@/lib/receivingBranches";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 
@@ -110,6 +111,7 @@ export default function HistoryPage() {
                     </h2>
                     <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
                       <span className="inline-flex items-center gap-1.5"><Icon name="users" size={15} /> Manager: <span className="font-medium text-slate-700">{session.manager_name}</span></span>
+                      <span className="inline-flex items-center gap-1.5"><Icon name="map-pin" size={15} /> Location: <span className="font-semibold text-emerald-950">{locationLabel(session.receiving_branch, session.receiving_branch_source)}</span></span>
                       <span className="inline-flex items-center gap-1.5"><Icon name="clock" size={15} /> Arrival: <span className="font-medium text-slate-700">{session.arrival_time}</span></span>
                     </div>
                   </div>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { isBranchId } from "@/lib/receivingBranches";
 
 type BagItem = {
   type: "bottle" | "glass" | "garbich" | "straight" | "case" | "";
@@ -16,7 +17,13 @@ export async function POST(req: Request) {
       customerName,
       isCustomTruck,
       notes,
+      receivingLocation,
     } = await req.json();
+
+    // Older clients may omit location; never assign an invented branch.
+    if (receivingLocation != null && (!isBranchId(receivingLocation.branch) || !["automatic", "manual"].includes(receivingLocation.source))) {
+      return NextResponse.json({error:"Invalid receiving location"},{status:400});
+    }
 
     if (!truckId || !arrivalTime || !managerName || !Array.isArray(bags)) {
       return NextResponse.json({ error: "Missing data" }, { status: 400 });
@@ -78,6 +85,8 @@ export async function POST(req: Request) {
           total_straight: totalStraight,
           total_case: totalCase,
           notes: notes || null,
+          receiving_branch: receivingLocation?.branch ?? null,
+          receiving_branch_source: receivingLocation?.source ?? null,
           customer_name: customerName
             ? String(customerName).trim().toUpperCase()
             : null,

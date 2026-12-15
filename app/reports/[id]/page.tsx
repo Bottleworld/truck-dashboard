@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import Icon from "@/app/components/Icon";
+import { locationLabel } from "@/lib/receivingBranches";
 import jsPDF from "jspdf";
 import { supabase } from "@/lib/supabase";
 
@@ -220,7 +221,9 @@ export default function ReportPage() {
     pdf.text(`Arrival Time: ${session.arrival_time}`, 20, 65);
     pdf.text(`Date: ${new Date(session.created_at).toLocaleString()}`, 20, 75);
 
-    let y = 85;
+    const locationLines = pdf.splitTextToSize("Location: " + locationLabel(session.receiving_branch, session.receiving_branch_source), 170);
+    pdf.text(locationLines, 20, 85);
+    let y = 85 + locationLines.length * 7 + 5;
 
     if (notes) {
       pdf.setFontSize(12);
@@ -345,6 +348,10 @@ export default function ReportPage() {
           <div>
             <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-slate-500">Manager</p>
             <p className="break-words text-lg font-semibold text-emerald-950">{session.manager_name}</p>
+          </div>
+          <div className="sm:col-span-2 lg:col-span-4">
+            <p className="mb-1.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-600"><Icon name="map-pin" size={16}/> Receiving Location</p>
+            <p className="text-base font-bold text-emerald-950">{locationLabel(session.receiving_branch, session.receiving_branch_source)}</p>
           </div>
           <div className="sm:col-span-2 lg:col-span-4">
             <label htmlFor={editMode ? "report-notes" : undefined} className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-500"><Icon name="clipboard" size={15} /> Notes</label>

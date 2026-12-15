@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Icon from "@/app/components/Icon";
+import { ReceivingLocationField, useReceivingLocation } from "@/app/components/ReceivingLocation";
 
 type BagItem = {
   type: "bottle" | "glass" | "garbich" | "straight" | "case";
@@ -25,6 +26,7 @@ export default function TruckPage() {
   const [bags, setBags] = useState<BagItem[]>([
     { type: "bottle", count: "" },
   ]);
+  const receiving = useReceivingLocation();
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -130,6 +132,7 @@ export default function TruckPage() {
 
   async function saveReport() {
     if (saving || saved) return;
+    if (!receiving.location) { alert("Please select the receiving location before saving."); return; }
 
     if (!arrivalTime || !managerName) {
       alert("Please fill Arrival Time. Manager name is required from login.");
@@ -153,6 +156,7 @@ export default function TruckPage() {
           truckId: id,
           arrivalTime,
           managerName,
+          receivingLocation: receiving.location,
           bags,
           notes,
           isCustomTruck: false,
@@ -222,6 +226,7 @@ export default function TruckPage() {
         )}
 
         <div className="mb-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+          <ReceivingLocationField state={receiving} disabled={saved || saving} />
           <div className="min-w-0">
             <label htmlFor="arrival-time" className="mb-2 block text-sm font-semibold text-slate-700">Arrival Time</label>
             <input

@@ -42,6 +42,7 @@ const artwork = {
   save: <><path d="M19 21H5a2 2 0 0 1-2-2V3h14l4 4v12a2 2 0 0 1-2 2ZM7 3v6h9V3M7 21v-8h10v8" /></>,
   clipboard: <><path d="M9 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-4" /><rect x="8" y="2" width="8" height="5" rx="1.5" /><path d="M8 12h8M8 16h5" /></>,
   layers: <><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5" /></>,
+  "map-pin": <><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="3" /></>,
   activity: <path d="M2 12h5l3-9 4 18 3-9h5" />,
 } satisfies Record<string, ReactNode>;
 
