@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
 import {supabaseAdmin as db} from "@/lib/supabaseAdmin";
-import {driver,DRIVER_COOKIE,digest,sameOrigin} from "@/lib/pickupServer";
+import {pickupAccessMode,driver,DRIVER_COOKIE,digest,sameOrigin} from "@/lib/pickupServer";
 import {ORDER_FIELDS,uuid} from "@/lib/pickups";
 import {isSubscriptionActive} from "@/lib/subscriptionAccess";
 export const dynamic="force-dynamic";
@@ -11,7 +11,7 @@ export async function GET(r:NextRequest){
  return NextResponse.json({orders:orders.data,truck:truck.data},{headers:{"Cache-Control":"private, no-store"}});
 }
 export async function POST(r:NextRequest){
- if(process.env.PICKUP_REQUESTS_ENABLED!=="true")return NextResponse.json({error:"Pickup preview: writes disabled"},{status:503});
+ if(pickupAccessMode() === "closed")return NextResponse.json({error:"Pickup preview: writes disabled"},{status:503});
  if(!sameOrigin(r))return NextResponse.json({error:"Forbidden"},{status:403});
  try{
  const b=await r.json();
