@@ -13,7 +13,7 @@ export default function SubscriptionAccessWatch() {
     async function verify() {
       if (disposed || document.visibilityState === "hidden") return;
       const path = window.location.pathname;
-      if (path === "/billing") return;
+      if (["/billing","/","/pickup","/driver","/copyright"].includes(path)) return;
 
       try {
         const response = await fetch("/api/subscription-status", { cache: "no-store", credentials: "same-origin" });
@@ -22,11 +22,11 @@ export default function SubscriptionAccessWatch() {
         if (disposed) return;
         const allowed = Boolean(result.active || result.ownerAuthorized);
 
-        if (!allowed && path !== "/") {
+        if (!allowed && path !== "/staff") {
           localStorage.removeItem("managerLoggedIn");
           localStorage.removeItem("managerName");
-          window.location.replace("/");
-        } else if (path === "/") {
+          window.location.replace("/staff");
+        } else if (path === "/staff") {
           const popupShown = document.getElementById("subscription-paywall") !== null;
           if ((allowed && popupShown) || (!allowed && !popupShown)) window.location.reload();
         }

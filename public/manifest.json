@@ -1,7 +1,7 @@
 {
   "name": "Bottle World",
   "short_name": "Bottle",
-  "start_url": "/",
+  "start_url": "/staff",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#103c2f",

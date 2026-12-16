@@ -44,7 +44,7 @@ export default function OwnerUnlockButton({ asTitle = false }: { asTitle?: boole
         setError(data.error || "Access denied");
         return;
       }
-      window.location.assign("/");
+      window.location.assign("/staff");
     } catch {
       setError("Connection failed. Try again.");
     } finally {
