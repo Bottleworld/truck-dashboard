@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
 import {supabaseAdmin as db} from "@/lib/supabaseAdmin";
-import {admin,sameOrigin,assignPickup,newDriverToken,digest,notifyPickup,telegramConfig} from "@/lib/pickupServer";
+import {pickupAccessMode,admin,sameOrigin,assignPickup,newDriverToken,digest,notifyPickup,telegramConfig} from "@/lib/pickupServer";
 import {ORDER_FIELDS,uuid} from "@/lib/pickups";
 export const dynamic="force-dynamic";
 export async function GET(r:NextRequest){
@@ -17,7 +17,7 @@ export async function GET(r:NextRequest){
  return NextResponse.json({orders:orders.data,trucks:trucks.data,customers:customers.data,telegramConfigured:!!(process.env.PICKUP_TELEGRAM_BOT_TOKEN&&(await telegramConfig())?.webhook_tested_at)},{headers:{"Cache-Control":"private, no-store"}});
 }
 export async function POST(r:NextRequest){
- if(process.env.PICKUP_REQUESTS_ENABLED!=="true")return NextResponse.json({error:"Pickup preview: writes disabled"},{status:503});
+ if(pickupAccessMode() === "closed")return NextResponse.json({error:"Pickup preview: writes disabled"},{status:503});
  if(!admin(r)||!sameOrigin(r))return NextResponse.json({error:"Admin access required"},{status:403});
  try{const b=await r.json();
  if(b.action==="assign"){const ok=await assignPickup(b.id,b.truckId);return NextResponse.json({success:ok},{status:ok?200:409});}
