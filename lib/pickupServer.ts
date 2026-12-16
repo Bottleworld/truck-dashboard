@@ -33,11 +33,19 @@ export async function assignPickup(id:string,truckId:string) {
  const {data,error}=await db.from("pickup_orders").update({status:"assigned",truck_id:t.id,truck_number:t.truck_number}).eq("id",id).eq("status","pending").select("id").maybeSingle();
  return !error&&!!data;
 }
+class TelegramRateLimit extends Error {
+ constructor(readonly seconds: number) { super("Telegram rate limit"); }
+}
 export async function telegram(method:string,body:object) {
  const token=process.env.PICKUP_TELEGRAM_BOT_TOKEN;
  if(!token)throw new Error("Telegram not configured");
  const res=await fetch("https://api.telegram.org/bot"+token+"/"+method,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(5000)});
- const result=await res.json();if(!res.ok||!result.ok)throw new Error("Telegram delivery failed");return result.result;
+ const result=await res.json();
+ if (res.status === 429 && Number.isSafeInteger(result.parameters?.retry_after) && result.parameters.retry_after > 0) {
+   throw new TelegramRateLimit(result.parameters.retry_after);
+ }
+ if(!res.ok||!result.ok)throw new Error("Telegram delivery failed");
+ return result.result;
 }
 export async function telegramConfig() {
  const {data,error}=await db.from("pickup_telegram_config").select("chat_id,dispatcher_id,webhook_tested_at").eq("id",1).maybeSingle();
@@ -49,17 +57,36 @@ export function telegramWebhookSecret() {
  if(!secret||secret.length<32)return "";
  return createHmac("sha256",secret).update("bottleworld:pickup:telegram:webhook:v1").digest("hex");
 }
-export async function notifyPickup(id:string) {
- if(process.env.VERCEL_ENV!=="production")return false;
- const config=await telegramConfig();
- const chat=config?.chat_id;
- if(!chat||!config?.webhook_tested_at||!process.env.PICKUP_TELEGRAM_BOT_TOKEN||!telegramWebhookSecret())return false;
- const {data:o}=await db.from("pickup_orders").select(ORDER_FIELDS).eq("id",id).maybeSingle();
- if(!o||o.telegram_sent)return !!o?.telegram_sent;
- try{
- await telegram("sendMessage",{chat_id:chat,text:"NEW PICKUP REQUEST\nOrder: "+o.id.slice(0,8)+"\nCustomer: "+o.customer_name+"\nPhone: "+o.phone+"\nAddress: "+o.address+"\nContainers: "+o.estimated_count+"\nEstimated payout: $"+(o.estimated_count*0.05).toFixed(2),reply_markup:{inline_keyboard:[[{text:"Call Customer",callback_data:"call:"+id},{text:"Send it to Driver",callback_data:"send:"+id}]]}});
- await db.from("pickup_orders").update({telegram_sent:true}).eq("id",id);return true;
- }catch{return false;}
+export async function notifyPickup(id: string, manual = false): Promise<boolean> {
+ if (process.env.VERCEL_ENV !== "production" || pickupAccessMode() === "closed") return false;
+ const { data: attempt, error: claimError } = await db.rpc("claim_pickup_telegram", { p_id: id, p_manual: manual });
+ if (claimError || !attempt) return false;
+
+ let delivered = false;
+ let retryAt: string | undefined;
+ try {
+   const config = await telegramConfig();
+   const chat = config?.chat_id;
+   if (chat && config.webhook_tested_at && telegramWebhookSecret()) {
+     const { data: o, error } = await db.from("pickup_orders")
+       .select(ORDER_FIELDS).eq("id", id).eq("status", "pending").eq("telegram_sent", false).maybeSingle();
+     if (error) throw new Error("Pickup read failed");
+     if (o) {
+       await telegram("sendMessage",{chat_id:chat,text:"NEW PICKUP REQUEST\nOrder: "+o.id.slice(0,8)+"\nCustomer: "+o.customer_name+"\nPhone: "+o.phone+"\nAddress: "+o.address+"\nContainers: "+o.estimated_count+"\nEstimated payout: $"+(o.estimated_count*0.05).toFixed(2),reply_markup:{inline_keyboard:[[{text:"Call Customer",callback_data:"call:"+id},{text:"Send it to Driver",callback_data:"send:"+id}]]}});
+       delivered = true;
+     }
+   }
+ } catch (error) {
+   if (error instanceof TelegramRateLimit) {
+     retryAt = new Date(Date.now() + Math.max(60, error.seconds) * 1000).toISOString();
+   }
+ }
+ const { data, error } = await db.from("pickup_orders").update({
+   telegram_sent: delivered,
+   telegram_lease_until: null,
+   ...(retryAt ? { telegram_retry_at: retryAt } : {}),
+ }).eq("id", id).eq("telegram_attempts", attempt).select("id").maybeSingle();
+ return delivered && !error && !!data;
 }
 export function webhookAuthorized(r:NextRequest) {
  const expected=telegramWebhookSecret();

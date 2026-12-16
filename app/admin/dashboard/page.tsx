@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import DeliveryWarning from "../pickups/DeliveryWarning";
 import Icon from "@/app/components/Icon";
 import { useRouter } from "next/navigation";
 
@@ -32,6 +33,7 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
+      <DeliveryWarning linkToDispatch />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Link href="/admin/pickups" className="bw-panel group flex flex-col p-6 transition hover:border-blue-500 hover:shadow-md"><div className="bw-icon-tile mb-6"><Icon name="truck" size={24}/></div><h2 className="text-lg font-semibold text-slate-900">Pickup Dispatch</h2><p className="bw-subtitle mt-2 mb-7">Assign requests, pair truck tablets, view archive and customers.</p><span className="mt-auto text-sm font-bold text-blue-900">Manage Pickups →</span></Link>
         <Link href="/admin/trucks" className="bw-panel group flex flex-col p-6 transition hover:border-emerald-300 hover:shadow-md">
