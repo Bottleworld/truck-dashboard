@@ -16,6 +16,8 @@ export async function proxy(request: NextRequest) {
     path === "/staff" ||
     path === "/pickup" ||
     path === "/driver" ||
+    path === "/driver/manifest.webmanifest" ||
+    path === "/driver-sw.js" ||
     path === "/api/pickup/request" ||
     path === "/api/pickup/address" ||
     path === "/api/pickup/driver" ||
