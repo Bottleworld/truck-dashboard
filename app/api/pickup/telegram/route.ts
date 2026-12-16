@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
 import {supabaseAdmin as db} from "@/lib/supabaseAdmin";
-import {telegram,webhookAuthorized,assignPickup,telegramConfig} from "@/lib/pickupServer";
+import {pickupAccessMode,telegram,webhookAuthorized,assignPickup,telegramConfig} from "@/lib/pickupServer";
 import {uuid} from "@/lib/pickups";
 import {isSubscriptionActive} from "@/lib/subscriptionAccess";
 export async function POST(r:NextRequest){
@@ -16,7 +16,7 @@ export async function POST(r:NextRequest){
  await telegram("answerCallbackQuery",{callback_query_id:q.id,text:"Bottle World connection verified"});
  return NextResponse.json({ok:true});
  }
- if(process.env.PICKUP_REQUESTS_ENABLED!=="true"||!(await isSubscriptionActive())){await telegram("answerCallbackQuery",{callback_query_id:q.id,text:"Pickup service is not open yet",show_alert:true});return NextResponse.json({ok:true});}
+ if(pickupAccessMode() === "closed"||!(await isSubscriptionActive())){await telegram("answerCallbackQuery",{callback_query_id:q.id,text:"Pickup service is not open yet",show_alert:true});return NextResponse.json({ok:true});}
  const [action,id,num]=String(q.data||"").split(":");
  if(!uuid(id))return NextResponse.json({ok:true});
  const chat=q.message.chat.id;const {data:o}=await db.from("pickup_orders").select("id,phone,status").eq("id",id).maybeSingle();
