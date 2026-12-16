@@ -33,9 +33,21 @@ export async function telegram(method:string,body:object) {
  const res=await fetch("https://api.telegram.org/bot"+token+"/"+method,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(5000)});
  const result=await res.json();if(!res.ok||!result.ok)throw new Error("Telegram delivery failed");return result.result;
 }
+export async function telegramConfig() {
+ const {data,error}=await db.from("pickup_telegram_config").select("chat_id,dispatcher_id,webhook_tested_at").eq("id",1).maybeSingle();
+ if(error)return null;
+ return data;
+}
+export function telegramWebhookSecret() {
+ const secret=process.env.MANAGER_SESSION_SECRET;
+ if(!secret||secret.length<32)return "";
+ return createHmac("sha256",secret).update("bottleworld:pickup:telegram:webhook:v1").digest("hex");
+}
 export async function notifyPickup(id:string) {
- const chat=process.env.PICKUP_TELEGRAM_CHAT_ID;
- if(!chat||!process.env.PICKUP_TELEGRAM_BOT_TOKEN||!process.env.PICKUP_TELEGRAM_WEBHOOK_SECRET||!process.env.PICKUP_TELEGRAM_DISPATCHER_IDS)return false;
+ if(process.env.VERCEL_ENV!=="production")return false;
+ const config=await telegramConfig();
+ const chat=config?.chat_id;
+ if(!chat||!config?.webhook_tested_at||!process.env.PICKUP_TELEGRAM_BOT_TOKEN||!telegramWebhookSecret())return false;
  const {data:o}=await db.from("pickup_orders").select(ORDER_FIELDS).eq("id",id).maybeSingle();
  if(!o||o.telegram_sent)return !!o?.telegram_sent;
  try{
@@ -44,7 +56,7 @@ export async function notifyPickup(id:string) {
  }catch{return false;}
 }
 export function webhookAuthorized(r:NextRequest) {
- const expected=process.env.PICKUP_TELEGRAM_WEBHOOK_SECRET||"";
+ const expected=telegramWebhookSecret();
  const actual=r.headers.get("x-telegram-bot-api-secret-token")||"";
- return expected.length>=32&&actual.length===expected.length&&timingSafeEqual(Buffer.from(actual),Buffer.from(expected));
+ return expected.length>=32&&/^[a-f0-9]{64}$/.test(actual)&&actual.length===expected.length&&timingSafeEqual(Buffer.from(actual),Buffer.from(expected));
 }

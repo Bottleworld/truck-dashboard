@@ -1,16 +1,22 @@
 import {NextRequest,NextResponse} from "next/server";
 import {supabaseAdmin as db} from "@/lib/supabaseAdmin";
-import {telegram,webhookAuthorized,assignPickup} from "@/lib/pickupServer";
+import {telegram,webhookAuthorized,assignPickup,telegramConfig} from "@/lib/pickupServer";
 import {uuid} from "@/lib/pickups";
 import {isSubscriptionActive} from "@/lib/subscriptionAccess";
 export async function POST(r:NextRequest){
- if(process.env.PICKUP_REQUESTS_ENABLED!=="true")return NextResponse.json({error:"Pickup service disabled"},{status:503});
+ if(process.env.VERCEL_ENV!=="production")return NextResponse.json({error:"Production only"},{status:403});
  if(!webhookAuthorized(r))return NextResponse.json({error:"Forbidden"},{status:403});
  try{
  const u=await r.json();const q=u.callback_query;
- if(!q||String(q.message?.chat?.id)!==process.env.PICKUP_TELEGRAM_CHAT_ID)return NextResponse.json({ok:true});
- const allowed=(process.env.PICKUP_TELEGRAM_DISPATCHER_IDS||"").split(",").map(s=>s.trim()).filter(Boolean);
- if(!allowed.includes(String(q.from?.id))||!(await isSubscriptionActive())){await telegram("answerCallbackQuery",{callback_query_id:q.id,text:"Dispatcher access required",show_alert:true});return NextResponse.json({ok:true});}
+ const config=await telegramConfig();
+ if(!q||!config||String(q.message?.chat?.id)!==config.chat_id||String(q.from?.id)!==config.dispatcher_id)return NextResponse.json({ok:true});
+ if(q.data==="bw_connection_test"){
+ const {error}=await db.from("pickup_telegram_config").update({webhook_tested_at:new Date().toISOString()}).eq("id",1).eq("chat_id",config.chat_id);
+ if(error)throw new Error("Unable to save test");
+ await telegram("answerCallbackQuery",{callback_query_id:q.id,text:"Bottle World connection verified"});
+ return NextResponse.json({ok:true});
+ }
+ if(process.env.PICKUP_REQUESTS_ENABLED!=="true"||!(await isSubscriptionActive())){await telegram("answerCallbackQuery",{callback_query_id:q.id,text:"Pickup service is not open yet",show_alert:true});return NextResponse.json({ok:true});}
  const [action,id,num]=String(q.data||"").split(":");
  if(!uuid(id))return NextResponse.json({ok:true});
  const chat=q.message.chat.id;const {data:o}=await db.from("pickup_orders").select("id,phone,status").eq("id",id).maybeSingle();
