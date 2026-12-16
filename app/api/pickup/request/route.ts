@@ -1,12 +1,13 @@
 import { NextRequest,NextResponse } from "next/server";
 import { supabaseAdmin as db } from "@/lib/supabaseAdmin";
 import { uuid } from "@/lib/pickups";
-import { sameOrigin,requestHash,notifyPickup } from "@/lib/pickupServer";
+import {admin,pickupAccessMode,sameOrigin,requestHash,notifyPickup} from "@/lib/pickupServer";
 import { isSubscriptionActive } from "@/lib/subscriptionAccess";
 export const runtime="nodejs";
 export async function POST(r:NextRequest){
  if(!sameOrigin(r))return NextResponse.json({error:"Forbidden"},{status:403});
- if(process.env.PICKUP_REQUESTS_ENABLED!=="true")return NextResponse.json({error:"Pickup requests are not open yet. This is a preview."},{status:503});
+ const mode = pickupAccessMode();
+ if(mode === "closed" || (mode === "admin-test" && !admin(r)))return NextResponse.json({error:"Pickup requests are not open yet. This is a preview."},{status:503});
  if(!(await isSubscriptionActive()))return NextResponse.json({error:"Pickup requests are temporarily unavailable."},{status:503});
  try{
  const b=await r.json();const name=typeof b.name==="string"?b.name.trim():"";const address=typeof b.address==="string"?b.address.trim():"";const digits=typeof b.phone==="string"?b.phone.replace(/\D/g,""):"";const phone=digits.length===10?"+1"+digits:digits.length===11&&digits.startsWith("1")?"+"+digits:"";
