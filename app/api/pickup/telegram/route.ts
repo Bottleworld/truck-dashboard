@@ -4,6 +4,7 @@ import {telegram,webhookAuthorized,assignPickup} from "@/lib/pickupServer";
 import {uuid} from "@/lib/pickups";
 import {isSubscriptionActive} from "@/lib/subscriptionAccess";
 export async function POST(r:NextRequest){
+ if(process.env.PICKUP_REQUESTS_ENABLED!=="true")return NextResponse.json({error:"Pickup service disabled"},{status:503});
  if(!webhookAuthorized(r))return NextResponse.json({error:"Forbidden"},{status:403});
  try{
  const u=await r.json();const q=u.callback_query;

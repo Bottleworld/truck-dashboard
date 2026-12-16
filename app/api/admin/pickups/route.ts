@@ -14,9 +14,10 @@ export async function GET(r:NextRequest){
  }
  const [orders,trucks,customers]=await Promise.all([db.from("pickup_orders").select(ORDER_FIELDS).order("created_at",{ascending:false}).limit(500),db.from("trucks").select("id,truck_number,truck_name").order("truck_number"),db.from("pickup_customers").select("id,name,phone,last_address,updated_at").order("updated_at",{ascending:false}).limit(500)]);
  if(orders.error||trucks.error||customers.error)return NextResponse.json({error:"Unable to load pickups"},{status:503});
- return NextResponse.json({orders:orders.data,trucks:trucks.data,customers:customers.data,telegramConfigured:!!(process.env.PICKUP_TELEGRAM_BOT_TOKEN&&process.env.PICKUP_TELEGRAM_CHAT_ID&&process.env.PICKUP_TELEGRAM_WEBHOOK_SECRET)},{headers:{"Cache-Control":"private, no-store"}});
+ return NextResponse.json({orders:orders.data,trucks:trucks.data,customers:customers.data,telegramConfigured:!!(process.env.PICKUP_TELEGRAM_BOT_TOKEN&&process.env.PICKUP_TELEGRAM_CHAT_ID&&process.env.PICKUP_TELEGRAM_WEBHOOK_SECRET&&process.env.PICKUP_TELEGRAM_DISPATCHER_IDS)},{headers:{"Cache-Control":"private, no-store"}});
 }
 export async function POST(r:NextRequest){
+ if(process.env.PICKUP_REQUESTS_ENABLED!=="true")return NextResponse.json({error:"Pickup preview: writes disabled"},{status:503});
  if(!admin(r)||!sameOrigin(r))return NextResponse.json({error:"Admin access required"},{status:403});
  try{const b=await r.json();
  if(b.action==="assign"){const ok=await assignPickup(b.id,b.truckId);return NextResponse.json({success:ok},{status:ok?200:409});}

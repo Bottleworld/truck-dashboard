@@ -35,7 +35,7 @@ export async function telegram(method:string,body:object) {
 }
 export async function notifyPickup(id:string) {
  const chat=process.env.PICKUP_TELEGRAM_CHAT_ID;
- if(!chat||!process.env.PICKUP_TELEGRAM_BOT_TOKEN||!process.env.PICKUP_TELEGRAM_WEBHOOK_SECRET)return false;
+ if(!chat||!process.env.PICKUP_TELEGRAM_BOT_TOKEN||!process.env.PICKUP_TELEGRAM_WEBHOOK_SECRET||!process.env.PICKUP_TELEGRAM_DISPATCHER_IDS)return false;
  const {data:o}=await db.from("pickup_orders").select(ORDER_FIELDS).eq("id",id).maybeSingle();
  if(!o||o.telegram_sent)return !!o?.telegram_sent;
  try{
