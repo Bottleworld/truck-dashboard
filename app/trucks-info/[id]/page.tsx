@@ -173,10 +173,9 @@ export default function TruckInfoPage() {
           <InfoRow label="Plate" value={truck.plate_number} />
           <InfoRow label="VIN" value={truck.vin} />
           <InfoRow label="Insurance Number" value={truck.insurance_number} />
-          <InfoRow label="Insurance Expiration" value={truck.insurance_expiration} date />
           <InfoRow label="Registration Expiration" value={truck.registration_expiration} date />
           <InfoRow label="Inspection Expiration" value={truck.inspection_expiration} date />
-          <InfoRow label="NVT Tax Expiration" value={truck.nvt_tax_expiration} date />
+          <InfoRow label="MVT Tax Expiration" value={truck.nvt_tax_expiration} date />
           <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4 sm:p-5">
             <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-800"><Icon name="clipboard" size={15} /> Notes</p>
             <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600">{truck.notes || "No notes"}</p>

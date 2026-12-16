@@ -101,10 +101,6 @@ export default function EditTruckPage() {
           <h2 className="mb-6 flex items-center gap-2 text-base font-semibold text-slate-900"><Icon name="calendar" size={20} className="text-emerald-700" /> Document expiration dates</h2>
           <div className="grid gap-5 sm:grid-cols-2">
               <label className="block">
-                <span className="mb-2 block text-sm font-semibold text-slate-700">Insurance expiration</span>
-                <input type="date" value={truck.insurance_expiration || ""} onChange={(e) => updateField("insurance_expiration", e.target.value)} className="bw-input w-full" />
-              </label>
-              <label className="block">
                 <span className="mb-2 block text-sm font-semibold text-slate-700">Registration expiration</span>
                 <input type="date" value={truck.registration_expiration || ""} onChange={(e) => updateField("registration_expiration", e.target.value)} className="bw-input w-full" />
               </label>
@@ -113,7 +109,7 @@ export default function EditTruckPage() {
                 <input type="date" value={truck.inspection_expiration || ""} onChange={(e) => updateField("inspection_expiration", e.target.value)} className="bw-input w-full" />
               </label>
               <label className="block">
-                <span className="mb-2 block text-sm font-semibold text-slate-700">NVT tax expiration</span>
+                <span className="mb-2 block text-sm font-semibold text-slate-700">MVT tax expiration</span>
                 <input type="date" value={truck.nvt_tax_expiration || ""} onChange={(e) => updateField("nvt_tax_expiration", e.target.value)} className="bw-input w-full" />
               </label>
           </div>

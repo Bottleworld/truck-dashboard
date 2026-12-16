@@ -12,7 +12,6 @@ type Truck = {
   truck_number: number;
   truck_name: string;
   plate_number?: string;
-  insurance_expiration?: string;
   registration_expiration?: string;
   inspection_expiration?: string;
   nvt_tax_expiration?: string;
@@ -109,7 +108,7 @@ export default function DashboardPage() {
     const { data } = await supabase
       .from("trucks")
       .select(
-        "id, truck_number, truck_name, plate_number, insurance_expiration, registration_expiration, inspection_expiration, nvt_tax_expiration"
+        "id, truck_number, truck_name, plate_number, registration_expiration, inspection_expiration, nvt_tax_expiration"
       )
       .order("truck_number", { ascending: true });
 
@@ -145,10 +144,9 @@ export default function DashboardPage() {
 
   function getDocsStatus(truck: Truck) {
     const docs = [
-      { name: "Insurance", days: getDaysLeft(truck.insurance_expiration) },
       { name: "Registration", days: getDaysLeft(truck.registration_expiration) },
       { name: "Inspection", days: getDaysLeft(truck.inspection_expiration) },
-      { name: "NVT Tax", days: getDaysLeft(truck.nvt_tax_expiration) },
+      { name: "MVT Tax", days: getDaysLeft(truck.nvt_tax_expiration) },
     ];
 
     const expired = docs.find((doc) => doc.days !== null && doc.days < 0);
