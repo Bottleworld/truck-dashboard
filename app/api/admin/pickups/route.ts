@@ -20,6 +20,18 @@ export async function POST(r:NextRequest){
  if(pickupAccessMode() === "closed")return NextResponse.json({error:"Pickup preview: writes disabled"},{status:503});
  if(!admin(r)||!sameOrigin(r))return NextResponse.json({error:"Admin access required"},{status:403});
  try{const b=await r.json();
+ if (b.action === "deleteArchived") {
+   if (!uuid(b.id)) return NextResponse.json({ error: "Invalid pickup ID" }, { status: 400 });
+   const { data, error } = await db.from("pickup_orders")
+     .delete()
+     .eq("id", b.id)
+     .eq("status", "completed")
+     .select("id")
+     .maybeSingle();
+   if (error) return NextResponse.json({ error: "Unable to delete pickup" }, { status: 500 });
+   if (!data) return NextResponse.json({ error: "Archived pickup not found. Refresh the archive." }, { status: 404 });
+   return NextResponse.json({ success: true });
+ }
  if(b.action==="assign"){const ok=await assignPickup(b.id,b.truckId);return NextResponse.json({success:ok},{status:ok?200:409});}
  if(b.action==="retry"&&uuid(b.id)){const ok=await notifyPickup(b.id);return NextResponse.json({success:ok},{status:ok?200:503});}
  if(b.action==="pair"&&uuid(b.truckId)){
