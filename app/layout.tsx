@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   description: "Truck Dashboard",
   manifest: "/manifest.json",
   icons: {
-    icon: "/icon.png",
+    icon: { url: "/favicon.ico?v=60011a13", type: "image/x-icon" },
     apple: "/icon.png",
   },
 };
