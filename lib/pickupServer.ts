@@ -9,6 +9,12 @@ export const digest=(v:string)=>createHash("sha256").update(v).digest("hex");
 export const sameOrigin=(r:NextRequest)=>r.headers.get("origin")===r.nextUrl.origin;
 export const admin=(r:NextRequest)=>verifyAdminCookie(r.cookies.get(ADMIN_COOKIE)?.value);
 export const newDriverToken=()=>randomBytes(32).toString("base64url");
+export function pickupAccessMode(): "public" | "admin-test" | "closed" {
+ const setting = process.env.PICKUP_REQUESTS_ENABLED;
+ if (setting === "true") return "public";
+ if (setting === "admin-test" && process.env.VERCEL_ENV === "production") return "admin-test";
+ return "closed";
+}
 export async function driver(r:NextRequest) {
  const token=r.cookies.get(DRIVER_COOKIE)?.value;
  if(!token||!/^[A-Za-z0-9_-]{43}$/.test(token)||!(await isSubscriptionActive()))return null;
