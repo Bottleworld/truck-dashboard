@@ -13,6 +13,13 @@ export async function proxy(request: NextRequest) {
 
   if (
     path === "/" ||
+    path === "/staff" ||
+    path === "/pickup" ||
+    path === "/driver" ||
+    path === "/api/pickup/request" ||
+    path === "/api/pickup/address" ||
+    path === "/api/pickup/driver" ||
+    path === "/api/pickup/telegram" ||
     path === "/billing" ||
     path === "/copyright" ||
     path === "/api/stripe-webhook" ||
@@ -28,7 +35,7 @@ export async function proxy(request: NextRequest) {
   const owner = isOwnerCookieValid(request.cookies.get(OWNER_COOKIE_NAME)?.value);
   if (path.startsWith("/owner/") && !owner) {
     const url = request.nextUrl.clone();
-    url.pathname = "/";
+    url.pathname = "/staff";
     url.search = "";
     return NextResponse.redirect(url);
   }
@@ -46,7 +53,7 @@ export async function proxy(request: NextRequest) {
     }
 
     const url = request.nextUrl.clone();
-    url.pathname = "/";
+    url.pathname = "/staff";
     url.search = "";
     const response = NextResponse.redirect(url);
     response.headers.set("Cache-Control", "no-store");
@@ -62,7 +69,7 @@ export async function proxy(request: NextRequest) {
       );
     }
     const url = request.nextUrl.clone();
-    url.pathname = "/";
+    url.pathname = "/staff";
     url.search = "?session=expired";
     const response = NextResponse.redirect(url);
     response.headers.set("Cache-Control", "no-store");

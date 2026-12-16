@@ -17,7 +17,7 @@ export default function PaymentReturn() {
           const result = await response.json();
           if (result.active && !cancelled) {
             setActive(true);
-            router.replace("/");
+            router.replace("/staff");
             return;
           }
         }

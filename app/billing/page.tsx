@@ -16,8 +16,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   return (
     <main className="bw-public-page">
       <header className="bw-public-header">
-        <Link href="/" className="bw-public-brand"><Image src="/icon.png" alt="" width={35} height={35} className="rounded-xl" />Bottle World</Link>
-        <Link href="/" className="bw-btn bw-btn-secondary"><Icon name="arrow-left" size={16} />Back to sign in</Link>
+        <Link href="/staff" className="bw-public-brand"><Image src="/icon.png" alt="" width={35} height={35} className="rounded-xl" />Bottle World</Link>
+        <Link href="/staff" className="bw-btn bw-btn-secondary"><Icon name="arrow-left" size={16} />Back to sign in</Link>
       </header>
       <div className="mb-9 text-center sm:mb-12">
         <p className="bw-eyebrow mb-3">System subscription</p>

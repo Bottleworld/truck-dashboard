@@ -58,7 +58,7 @@ export default function SubscriptionPaywall({ available, monthlyLink, yearlyLink
               </a>
             </div>
           ) : (
-            <a href="/" className="bw-btn bw-btn-primary w-full">Try Again</a>
+            <a href="/staff" className="bw-btn bw-btn-primary w-full">Try Again</a>
           )}
           <p className="text-center text-xs leading-6 text-slate-500 mt-6">
             <Icon name="lock" size={13} className="mr-1" />Secure checkout by Stripe. Once your payment is confirmed, return here to sign in.
