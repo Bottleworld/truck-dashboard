@@ -22,6 +22,7 @@ export async function proxy(request: NextRequest) {
     path === "/api/pickup/address" ||
     path === "/api/pickup/driver" ||
     path === "/api/pickup/telegram" ||
+    path === "/api/jobs/pickup-telegram" ||
     path === "/billing" ||
     path === "/copyright" ||
     path === "/api/stripe-webhook" ||
