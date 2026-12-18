@@ -61,7 +61,7 @@ export default function DriverPage() {
     return () => {
       stopped = true;
       window.clearTimeout(timer);
-      latestRequest.current++;
+      latestRequest.current = 0;
     };
   }, [load]);
 
